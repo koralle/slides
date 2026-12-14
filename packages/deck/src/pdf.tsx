@@ -8,10 +8,10 @@ import type { ReactNode } from "react";
 import { render } from "takumi-pdf";
 import type { ImagesInput, PdfMetadata, RenderOptions } from "takumi-pdf";
 
+import { css as slideStyle } from "../styled-system/css";
 import {
   CODE_FONT_FAMILY,
   DEFAULT_FONT_FACES,
-  DEFAULT_FONT_FAMILY,
   SLIDE_SIZE,
   SLIDE_THEME,
 } from "./index";
@@ -21,6 +21,16 @@ import type { DeckMeta } from "./index";
  * `@slides/deck` 本体はブラウザからも読めるようにしてあるので、ネイティブモジュール
  * (takumi-pdf) に依存する処理はこのファイルに隔離する。
  */
+
+const deckStyles = async () => {
+  try {
+    return await readFile(STYLE_PATH, "utf-8");
+  } catch {
+    throw new Error(
+      `スライドの CSS が無い（${STYLE_PATH}）。pnpm --filter @slides/deck panda:codegen を実行すること。`
+    );
+  }
+};
 
 export interface RenderDeckOptions {
   deck: DeckMeta;
@@ -37,6 +47,20 @@ export interface RenderDeckOptions {
 }
 
 const FONT_DIR = path.join(import.meta.dirname, "..", "fonts");
+
+/**
+ * スライドのクラスは Panda が吐いた `styled-system/styles.css` にしかない。takumi は
+ * `css` オプションのスタイルシートを解釈するので、これをそのまま渡す。
+ */
+const STYLE_PATH = path.join(
+  import.meta.dirname,
+  "..",
+  "styled-system",
+  "styles.css"
+);
+
+/** スライドの外側（`Slide` の外に出た要素）の既定の書体。 */
+const main = slideStyle({ display: "block", fontFamily: "slide" });
 
 /** 1 つのフェイスで全コードポイントを賄う（`@font-face` の unicode-range 分割はしない）。 */
 const FULL_RANGE: [number, number][] = [[0, 0x10_ff_ff]];
@@ -109,7 +133,7 @@ export const renderDeck = async ({
     size,
     margin,
     fonts: resolvedFonts,
-    css: [BASE_CSS, ...(css ?? [])],
+    css: [BASE_CSS, await deckStyles(), ...(css ?? [])],
     lang,
     metadata,
   };
@@ -118,10 +142,5 @@ export const renderDeck = async ({
     options.images = images;
   }
 
-  return await render(
-    <main style={{ display: "block", fontFamily: DEFAULT_FONT_FAMILY }}>
-      {slides}
-    </main>,
-    options
-  );
+  return await render(<main className={main}>{slides}</main>, options);
 };

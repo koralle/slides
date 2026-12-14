@@ -11,7 +11,10 @@ import { defineConfig } from "vite";
  */
 export const deckPreviewConfig = (deckRoot: string) => {
   const previewRoot = path.join(import.meta.dirname, "..");
-  const pandaRoots = [previewRoot];
+  // スライドの部品（`@slides/deck`）も Panda でスタイルを持つので、その設定で CSS を
+  // 生成させる（`styled-system` と `panda.config.ts` はパッケージ側にある）。
+  const deckPackageRoot = path.join(previewRoot, "..", "deck");
+  const pandaRoots = [previewRoot, deckPackageRoot];
 
   if (existsSync(path.join(deckRoot, "panda.config.ts"))) {
     pandaRoots.push(deckRoot);

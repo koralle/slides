@@ -1,0 +1,58 @@
+import {
+  HStack,
+  IconButton,
+  PauseIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  Text,
+  VisuallyHidden,
+} from "@yamada-ui/react";
+
+import { css } from "../../styled-system/css";
+import { formatElapsed, useTimer } from "../hooks/use-timer";
+
+const styles = {
+  clock: css({
+    fontVariantNumeric: "tabular-nums",
+    margin: 0,
+    minWidth: "5ch",
+    textAlign: "center",
+  }),
+};
+
+/**
+ * 発表用の経過時間。`role="timer"` は既定で `aria-live="off"` なので、1 秒ごとに
+ * 読み上げが割り込むことはない（必要なときに値を読みに行ける）。
+ *
+ * 状態はこのコンポーネントが持つ。ツールバーはスライドを動かしても作り直されないので、
+ * 一覧に切り替えても計測は続く。
+ */
+export const Timer = () => {
+  const { elapsed, reset, running, toggle } = useTimer();
+
+  return (
+    <HStack gap="8px">
+      <Text className={styles.clock} role="timer">
+        <VisuallyHidden>{"経過時間 "}</VisuallyHidden>
+        {formatElapsed(elapsed)}
+      </Text>
+      <IconButton
+        aria-label={running ? "タイマーを一時停止" : "タイマーを開始"}
+        className="viewer-control"
+        icon={running ? <PauseIcon /> : <PlayIcon />}
+        onClick={toggle}
+        size="sm"
+        variant="outline"
+      />
+      <IconButton
+        aria-label="タイマーをリセット"
+        className="viewer-control"
+        disabled={elapsed === 0 && !running}
+        icon={<RotateCcwIcon />}
+        onClick={reset}
+        size="sm"
+        variant="outline"
+      />
+    </HStack>
+  );
+};

@@ -70,14 +70,50 @@ test("キーで前後に 1 枚ずつ動く", async ({ page }) => {
   await page.keyboard.press("j");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("PageDown");
-  await expectAt(page, 7);
+  await page.keyboard.press("Enter");
+  await expectAt(page, 8);
 
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("h");
   await page.keyboard.press("k");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("PageUp");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Delete");
+  await expectAt(page, 1);
+});
+
+test("タイマーは開始・一時停止・リセットでき、スライドを動かしても続く", async ({
+  page,
+}) => {
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText(/経過時間 00:00/u);
+
+  await page.getByRole("button", { name: "タイマーを開始" }).click();
+  await expect(timer).not.toHaveText(/経過時間 00:00/u, { timeout: 5000 });
+
+  // スライドを動かしても計測は続く（状態はツールバーが持つ）。
+  await page.keyboard.press("ArrowRight");
   await expectAt(page, 2);
+
+  await page.getByRole("button", { name: "タイマーを一時停止" }).click();
+  const paused = await timer.textContent();
+
+  await page.waitForTimeout(1200);
+  await expect(timer).toHaveText(paused?.trim() ?? "");
+
+  await page.getByRole("button", { name: "タイマーをリセット" }).click();
+  await expect(timer).toHaveText(/経過時間 00:00/u);
+});
+
+test("ボタンにフォーカスがあるときの Enter はボタンの操作になる", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "一覧" }).focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("grid")).toBeVisible();
+  await expectStays(page, 1);
 });
 
 test("gg で先頭、G で末尾、Home/End でも端に飛ぶ", async ({ page }) => {
@@ -295,7 +331,10 @@ test("入力欄の中ではキーを横取りしない", async ({ page }) => {
   await input.click();
   await page.keyboard.type("jjlG");
 
-  await expect(input).toHaveValue("jjlG");
+  // `Backspace` は文字を消す（前のスライドに戻らない）。
+  await page.keyboard.press("Backspace");
+
+  await expect(input).toHaveValue("jjl");
   await expectStays(page, 5);
 });
 

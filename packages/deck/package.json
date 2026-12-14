@@ -13,7 +13,9 @@
     "./pdf": "./src/pdf.tsx"
   },
   "scripts": {
-    "typecheck": "vp check --no-fmt --no-lint"
+    "panda:codegen": "panda codegen && panda cssgen",
+    "prepare": "panda codegen && panda cssgen",
+    "typecheck": "pnpm panda:codegen && vp check --no-fmt --no-lint"
   },
   "dependencies": {
     "@takumi-rs/helpers": "catalog:pdf",
@@ -23,6 +25,9 @@
     "vite": "catalog:tooling"
   },
   "devDependencies": {
+    "@pandacss/dev": "catalog:css",
+    "@pandacss/preset-base": "catalog:css",
+    "@pandacss/preset-panda": "catalog:css",
     "@slides/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",

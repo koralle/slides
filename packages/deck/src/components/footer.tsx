@@ -1,6 +1,6 @@
 import { PageNumber, TotalPages } from "takumi-pdf/primitives";
 
-import { SLIDE_THEME } from "../theme";
+import { css } from "../../styled-system/css";
 
 export interface DeckFooterProps {
   event?: string | undefined;
@@ -38,6 +38,17 @@ const formatDate = (date: string) => {
  * shortcut: 通常フローの `PageNumber` がページごとに振り直されるのは未文書の挙動。
  * takumi-pdf を上げて番号が 1 で固定されたら、帯（`footer` オプション）に戻す。
  */
+const footer = css({
+  alignItems: "center",
+  boxSizing: "border-box",
+  color: "slideMuted",
+  display: "flex",
+  fontSize: "18px",
+  height: "48px",
+  justifyContent: "space-between",
+  padding: "0 48px",
+});
+
 export const DeckFooter = ({ event, date }: DeckFooterProps) => {
   const left = [event, date === undefined ? undefined : formatDate(date)]
     .filter((part) => part !== undefined && part !== "")
@@ -48,19 +59,7 @@ export const DeckFooter = ({ event, date }: DeckFooterProps) => {
   }
 
   return (
-    <div
-      style={{
-        alignItems: "center",
-        backgroundColor: "transparent",
-        boxSizing: "border-box",
-        color: SLIDE_THEME.muted,
-        display: "flex",
-        fontSize: 18,
-        height: 48,
-        justifyContent: "space-between",
-        padding: "0 48px",
-      }}
-    >
+    <div className={footer}>
       <span>{left}</span>
       <span>
         <PageNumber /> / <TotalPages />

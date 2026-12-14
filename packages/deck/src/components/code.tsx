@@ -1,6 +1,6 @@
 import { createHighlighterCoreSync } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
-import css from "shiki/langs/css.mjs";
+import cssLang from "shiki/langs/css.mjs";
 import go from "shiki/langs/go.mjs";
 import html from "shiki/langs/html.mjs";
 import javascript from "shiki/langs/javascript.mjs";
@@ -15,14 +15,14 @@ import typescript from "shiki/langs/typescript.mjs";
 import yaml from "shiki/langs/yaml.mjs";
 import githubLight from "shiki/themes/github-light.mjs";
 
-import { CODE_FONT_FAMILY, SLIDE_THEME } from "../theme";
+import { css, cva } from "../../styled-system/css";
 
 /**
  * 全言語（346）を登録するとハイライターの初期化だけで 1.7 秒かかるので、必要なもの
  * だけにしている。
  */
 const LANGS = {
-  css,
+  css: cssLang,
   go,
   html,
   javascript,
@@ -87,21 +87,74 @@ const dedent = (code: string) => {
   return lines.map((line) => line.slice(min)).join("\n");
 };
 
+/**
+ * `github-light` の前景色（`shiki/themes/github-light.mjs` の全色）。色はトークンごとに
+ * 変わるので、使う色ぶんだけ静的なクラスを用意する（動的なスタイルは作らない）。
+ */
+const TOKEN_COLORS = new Map<string, string>([
+  ["#005cc5", css({ color: "#005cc5" })],
+  ["#032f62", css({ color: "#032f62" })],
+  ["#22863a", css({ color: "#22863a" })],
+  ["#24292e", css({ color: "#24292e" })],
+  ["#586069", css({ color: "#586069" })],
+  ["#6a737d", css({ color: "#6a737d" })],
+  ["#6f42c1", css({ color: "#6f42c1" })],
+  ["#b31d28", css({ color: "#b31d28" })],
+  ["#d73a49", css({ color: "#d73a49" })],
+  ["#e36209", css({ color: "#e36209" })],
+  ["#f6f8fa", css({ color: "#f6f8fa" })],
+  ["#fafbfc", css({ color: "#fafbfc" })],
+]);
+
+const block = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "8px",
+  // 折り返しを効かせるため、flex 項目が中身の幅で伸びないようにする。
+  minWidth: 0,
+  paddingBlock: "1rem",
+});
+
+const blockTitle = css({ color: "slideMuted", fontSize: "16px" });
+
+const codeBlock = cva({
+  base: {
+    background: "slideCodeBg",
+    border: "1px solid",
+    borderColor: "slideCodeBorder",
+    borderRadius: "12px",
+    color: "slideFg",
+    fontFamily: "slideCode",
+    lineHeight: 1.55,
+    margin: 0,
+    overflowWrap: "break-word",
+    padding: "24px",
+    whiteSpace: "pre-wrap",
+  },
+  variants: {
+    size: {
+      md: { fontSize: "18px" },
+      sm: { fontSize: "16px" },
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
 export interface CodeProps {
   children: string;
   title?: string;
   lang?: Lang;
-  fontSize?: number;
+  size?: "md" | "sm";
 }
 
 /**
  * PDF では枠からはみ出した分が黙って切れるので、`pre` の既定の
  * `white-space: pre` は使わない。
  *
- * takumi はスタイルシートのクラスを解釈しないので、Shiki の `codeToHtml` では
- * なくトークン API を使う。
+ * 着色はクラスで当てる（`style` は使わない）。色はトークンごとに変わるので、
+ * テーマ（`github-light`）の色ぶんだけ静的なクラスを持つ。
  */
-export const Code = ({ children, title, lang, fontSize = 18 }: CodeProps) => {
+export const Code = ({ children, title, lang, size = "md" }: CodeProps) => {
   const code = dedent(children);
 
   const lines =
@@ -110,41 +163,23 @@ export const Code = ({ children, title, lang, fontSize = 18 }: CodeProps) => {
       : highlighter.codeToTokensBase(code, { lang, theme: THEME });
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-        // 折り返しを効かせるため、flex 項目が中身の幅で伸びないようにする。
-        minWidth: 0,
-        paddingBlock: "1rem",
-      }}
-    >
-      {title === undefined ? null : (
-        <div style={{ color: SLIDE_THEME.muted, fontSize: 16 }}>{title}</div>
-      )}
-      <pre
-        style={{
-          background: SLIDE_THEME.codeBackground,
-          border: `1px solid ${SLIDE_THEME.codeBorder}`,
-          borderRadius: "12px",
-          color: SLIDE_THEME.color,
-          fontFamily: CODE_FONT_FAMILY,
-          fontSize,
-          lineHeight: 1.55,
-          margin: 0,
-          overflowWrap: "break-word",
-          padding: "24px",
-          whiteSpace: "pre-wrap",
-        }}
-      >
+    <div className={block}>
+      {title === undefined ? null : <div className={blockTitle}>{title}</div>}
+      <pre className={codeBlock({ size })}>
         <code>
           {lines === null
             ? code
             : lines.map((line, lineIndex) => (
                 <span key={lineIndex}>
                   {line.map((token, tokenIndex) => (
-                    <span key={tokenIndex} style={{ color: token.color }}>
+                    <span
+                      className={
+                        token.color === undefined
+                          ? undefined
+                          : TOKEN_COLORS.get(token.color)
+                      }
+                      key={tokenIndex}
+                    >
                       {token.content}
                     </span>
                   ))}

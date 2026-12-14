@@ -13,6 +13,22 @@ JSX で書いたスライドを PDF にする。中で [takumi-pdf](https://taku
 
 `renderDeck` を `@slides/deck` から出していないのは、`slides.tsx` が `@slides/deck` を import するため。PDF 専用の依存を同じ入口に置くと、プレビュー（ブラウザ）がネイティブモジュールを解決しようとして落ちる。
 
+## スタイルは Panda CSS（静的な値だけ）
+
+スライドの見た目は Panda のクラスで組む。このパッケージは `panda.config.ts` を持ち、 `css()` / `cva()` は自分で生成した `styled-system/` から import する。
+
+- PDF は takumi-pdf が React の要素ツリーを描く。**`renderDeck` が Panda の吐いた `styled-system/styles.css` を `css` オプションで渡す**ので、クラスがそのまま効く
+  （`@layer` も CSS 変数も解釈される。実測）
+- ブラウザ側は preview の `deckPreviewConfig` がこのパッケージの `panda.config.ts` も
+  読む。同じ設定から同じクラス名が出るので、プレビューと PDF で見た目が食い違わない
+- **props でスタイルを変えない**。スタイルは静的抽出されるので、`padding={40}` の
+  ような動的な値は使えない。変えたくなったら `cva()` の variant を足す（`Slide` の `padding="none"` / `align="start"`、`Code` の `size` がその例）
+- `SLIDE_THEME`（`src/theme.ts`）が色の出どころ。`panda.config.ts` がそれをトークンに
+  しているので、色を足すときは `theme.ts` → トークン → `css()` の順に足す
+
+UI ライブラリ（Yamada UI など）は使わない。Emotion のクラスで塗るので PDF では
+何も出ず、`UIProvider` で包むと **ページが丸ごと空になる**（実測）。
+
 ## 使い方
 
 デッキのパッケージ（`packages/*`）で、スライドを `Slide` で並べて `renderDeck` に渡す。
@@ -54,7 +70,7 @@ await writeFile(out, pdf);
 `Code` に文字列を渡す。改行とインデントはそのまま残るので、テンプレートリテラルで書く。
 
 ```tsx
-<Code lang="json" title=".mcp.json" fontSize={16}>
+<Code lang="json" size="sm" title=".mcp.json">
   {`
     {
       "mcpServers": {}
@@ -96,8 +112,8 @@ await writeFile(out, pdf);
 | 名前 | 内容 |
 | --- | --- |
 | `renderDeck({ deck, slides, ... })` | `@slides/deck/pdf` から。PDF のバイト列(`Uint8Array`)を返す |
-| `Slide` | 1ページ分の枠。1要素 = 1ページ |
-| `Code` | コード片。等幅 + 薄い背景の枠。`title`（見出し）/ `lang`（着色）/ `fontSize` を取る |
+| `Slide` | 1ページ分の枠。1要素 = 1ページ。`align`（`center` / `start`）と `padding`（`md` = 48px / `none`）だけを持つ |
+| `Code` | コード片。等幅 + 薄い背景の枠。`title`（見出し）/ `lang`（着色）/ `size`（`md` = 18px / `sm` = 16px）を取る |
 | `TitleLayout` | 表紙用レイアウト。`title`（必須）/ `subtitle`/ `meta`（日付など）。`Slide` の中に置き、縦位置は `Slide` の `align` に任せる |
 | `CenterLayout` | テキスト中央配置レイアウト。`children` を横中央に置く（既定 36px）。縦中央は `Slide` の既定 `align` |
 | `ContentLayout` | 見出し+コンテンツのレイアウト。`heading`（必須、JSX 可）+ `children`。Grid（`auto 1fr`）で `Slide` の内容領域を埋める |

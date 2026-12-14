@@ -1,10 +1,19 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  Button,
+  HStack,
+  IconButton,
+  Kbd,
+  Text,
+  VisuallyHidden,
+} from "@yamada-ui/react";
 import { useRef } from "react";
-import { Button, ToggleButton } from "react-aria-components";
 
 import { css, cx } from "../../styled-system/css";
 import { stepAndKeepFocus } from "../hooks/use-slide-navigation";
 import type { Mode } from "../hooks/use-slide-navigation";
+import { Timer } from "./timer";
 
 const styles = {
   bar: css({
@@ -26,49 +35,11 @@ const styles = {
   group: css({
     alignItems: "center",
     display: "flex",
+    flexWrap: "wrap",
     gap: "8px",
   }),
   groupEnd: css({
     marginInlineStart: "auto",
-  }),
-  button: css({
-    alignItems: "center",
-    backgroundColor: "transparent",
-    borderColor: "border",
-    borderRadius: "8px",
-    borderStyle: "solid",
-    borderWidth: "1px",
-    color: "inherit",
-    cursor: "pointer",
-    display: "inline-flex",
-    // スライドの中身は px で組むので、外枠の文字は body から引き継ぐ。
-    fontFamily: "inherit",
-    fontSize: "inherit",
-    fontWeight: "inherit",
-    justifyContent: "center",
-    lineHeight: "inherit",
-    // 24px を下回らない（WCAG 2.5.8）。タッチでは 44px にする（2.5.5）。
-    minHeight: { base: "32px", _pointerCoarse: "44px" },
-    minWidth: { base: "32px", _pointerCoarse: "44px" },
-    paddingInline: "10px",
-    // 無効なボタンは hover しない（RAC も無効時は hover を出さない）。
-    "&:hover:not(:disabled)": { backgroundColor: "hover" },
-    "&:disabled": { cursor: "default", opacity: 0.4 },
-    "&:focus-visible": {
-      outlineColor: "accent",
-      outlineOffset: "2px",
-      outlineStyle: "solid",
-      outlineWidth: "2px",
-    },
-  }),
-  pressed: css({
-    borderColor: "accent",
-    color: "accent",
-  }),
-  hint: css({
-    color: "muted",
-    fontSize: "0.875em",
-    marginInlineStart: "6px",
   }),
   counter: css({
     fontVariantNumeric: "tabular-nums",
@@ -76,25 +47,16 @@ const styles = {
     minWidth: "5ch",
     textAlign: "center",
   }),
-  /**
-   * 読み上げだけに使う文字。live region（カウンタ）に前置きする語など。
-   * ここに入れるものはフォーカスを受けないので、`:focus-within` の例外は要らない。
-   */
-  visuallyHidden: css({
-    height: "1px",
-    width: "1px",
-    borderWidth: 0,
-    clipPath: "inset(50%)",
-    margin: "-1px",
-    overflow: "hidden",
-    padding: 0,
-    position: "absolute",
-    whiteSpace: "nowrap",
-  }),
 };
 
-const buttonStyles = (isPressed = false) =>
-  isPressed ? cx(styles.button, styles.pressed) : styles.button;
+/**
+ * 押されている状態の色。Yamada UI の `active` は不透明度しか変えないので、枠と文字の
+ * 色は viewer の配色（Panda のトークン）から取る。
+ */
+const pressed = (isPressed: boolean) =>
+  isPressed
+    ? { borderColor: "var(--colors-accent)", color: "var(--colors-accent)" }
+    : {};
 
 export interface ViewerToolbarProps {
   title?: string | undefined;
@@ -122,60 +84,75 @@ export const ViewerToolbar = ({
   const nextRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <header className={styles.bar}>
-      <p className={styles.title}>{label}</p>
+    <HStack as="header" className={styles.bar}>
+      <Text className={styles.title}>{label}</Text>
       {total === 0 ? null : (
-        <div className={styles.group}>
-          <Button
+        <HStack className={styles.group}>
+          <IconButton
             aria-label="前のスライド"
-            className={buttonStyles()}
-            isDisabled={index <= 0}
-            onPress={() => {
+            className="viewer-control"
+            disabled={index <= 0}
+            icon={<ArrowLeftIcon />}
+            onClick={() => {
               stepAndKeepFocus(step, -1, index, total, prevRef, nextRef);
             }}
             ref={prevRef}
+            size="sm"
+            variant="outline"
+          />
+          <Text
+            aria-atomic="true"
+            aria-live="polite"
+            className={styles.counter}
           >
-            <ArrowLeft aria-hidden="true" size={16} />
-          </Button>
-          <p aria-atomic="true" aria-live="polite" className={styles.counter}>
-            <span className={styles.visuallyHidden}>{"スライド "}</span>
+            <VisuallyHidden>{"スライド "}</VisuallyHidden>
             {index + 1} / {total}
-          </p>
-          <Button
+          </Text>
+          <IconButton
             aria-label="次のスライド"
-            className={buttonStyles()}
-            isDisabled={index >= total - 1}
-            onPress={() => {
+            className="viewer-control"
+            disabled={index >= total - 1}
+            icon={<ArrowRightIcon />}
+            onClick={() => {
               stepAndKeepFocus(step, 1, index, total, prevRef, nextRef);
             }}
             ref={nextRef}
-          >
-            <ArrowRight aria-hidden="true" size={16} />
-          </Button>
-        </div>
+            size="sm"
+            variant="outline"
+          />
+        </HStack>
       )}
-      <div className={cx(styles.group, styles.groupEnd)}>
-        <ToggleButton
-          className={buttonStyles(mode === "grid")}
-          isSelected={mode === "grid"}
-          onChange={toggleMode}
+      <HStack className={cx(styles.group, styles.groupEnd)}>
+        <Timer />
+        <Button
+          active={mode === "grid"}
+          aria-pressed={mode === "grid"}
+          className="viewer-control"
+          onClick={toggleMode}
+          size="sm"
+          variant="outline"
+          {...pressed(mode === "grid")}
         >
           一覧
-          <span aria-hidden="true" className={styles.hint}>
+          <Kbd aria-hidden="true" ms="1" variant="outline">
             O
-          </span>
-        </ToggleButton>
-        <ToggleButton
-          className={buttonStyles(isFullscreen)}
-          isSelected={isFullscreen}
-          onChange={toggleFullscreen}
+          </Kbd>
+        </Button>
+        <Button
+          active={isFullscreen}
+          aria-pressed={isFullscreen}
+          className="viewer-control"
+          onClick={toggleFullscreen}
+          size="sm"
+          variant="outline"
+          {...pressed(isFullscreen)}
         >
           全画面
-          <span aria-hidden="true" className={styles.hint}>
+          <Kbd aria-hidden="true" ms="1" variant="outline">
             F
-          </span>
-        </ToggleButton>
-      </div>
-    </header>
+          </Kbd>
+        </Button>
+      </HStack>
+    </HStack>
   );
 };

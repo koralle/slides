@@ -7,8 +7,8 @@
   "type": "module",
   "scripts": {
     "build": "vp run -r build",
-    "check": "vp run @slides/preview#panda:codegen && vp check",
-    "fix": "vp run @slides/preview#panda:codegen && vp check --fix",
+    "check": "vp run @slides/deck#panda:codegen && vp run @slides/preview#panda:codegen && vp check",
+    "fix": "vp run @slides/deck#panda:codegen && vp run @slides/preview#panda:codegen && vp check --fix",
     "knip": "knip",
     "pdf": "vp run -r pdf",
     "preview": "vp run --no-cache -r --parallel preview",

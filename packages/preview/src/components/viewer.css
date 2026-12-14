@@ -33,6 +33,34 @@
 }
 
 /*
+ * スライドの中は「素の HTML」。Yamada UI は全体スタイル（リセットと globalStyle）で
+ * `appearance` を落とし、全要素に `overflow-wrap: break-word` を当てる。スライドには
+ * 利用者の input / select が入り、改行位置は PDF と一致しなければならないので、
+ * スライドの内側だけ UA の見た目と折り返しに戻す。レイヤーの外に置いて、Yamada UI の
+ * どのレイヤーよりも優先させる。
+ */
+.slide-stage,
+.slide-stage * {
+  overflow-wrap: normal;
+}
+
+/* タッチでは 44px を下回らない（WCAG 2.5.5）。Yamada UI のボタンの既定は 36px。 */
+@media (pointer: coarse) {
+  .viewer-control {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+
+.slide-stage :where(input, select, textarea, button) {
+  appearance: revert;
+  border: revert;
+  border-radius: revert;
+  background-color: revert;
+  color: revert;
+}
+
+/*
  * スライドの切り替え（slide-stage.tsx の <ViewTransition>）。進むと左へ、戻ると
  * 右へ流して、どちらに動いたかを位置で示す。一覧 ⇄ スライドの切り替えには型を
  * 付けていないので、ここは効かない。

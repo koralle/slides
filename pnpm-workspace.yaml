@@ -40,11 +40,13 @@ catalogs:
     shiki: 4.6.1
 
   react:
+    "@emotion/react": 11.14.0
+    "@emotion/styled": 11.14.1
     "@types/react": 19.3.3
     "@types/react-dom": 19.3.0
-    lucide-react: 1.91.0
+    "@yamada-ui/react": 2.3.5
+    motion: 12.43.0
     react: 19.3.1
-    react-aria-components: 1.23.0
     react-dom: 19.3.1
 
   css:
@@ -112,7 +114,6 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-x64-msvc@1.97.0"
   - "@tanstack/intent@0.5.7"
   - knip@6.56.0
-  - lucide-react@1.91.0
   - oxfmt@0.82.0
   - oxlint@1.97.0
   - skills@1.11.0

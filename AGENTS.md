@@ -36,7 +36,7 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 - **スライドの改行位置を PDF とプレビューで一致させる**。プレビューは等倍（1280x720）で組んで `transform: scale()` で縮小する。文字サイズを画面幅に合わせて伸縮させない
 - **`Slide` の `height: 100vh` と `breakAfter: page` を動かさない**。PDF の改ページがこれで決まる
   （ブラウザ側の上書きは `packages/preview` の `slide-stage.tsx` が持つ）
-- **`styled-system/` は生成物**。手で編集しない。`panda codegen` も手で呼ばない（`pnpm check` / `pnpm fix` / preview の `typecheck` が走らせる）
+- **`styled-system/` は生成物**（`packages/deck` と `packages/preview` に 1 つずつ）。手で編集しない。`panda codegen` も手で呼ばない（`pnpm check` / `pnpm fix` / 各パッケージの `typecheck` が走らせる）
 - **`tw` 属性はブラウザでは効かない**（takumi 専用）。inline style か Panda の `css()` を使う
 - **ツールの入口は Vite+（`vp`）**。Vite の設定は `vite.config.ts`、lint / 整形 / タスク実行も同じファイル。 `vite` / `vitest` の import を戻さない（`vite-plus/prefer-vite-plus-imports` が落とす）
 
