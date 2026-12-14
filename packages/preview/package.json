@@ -1,0 +1,40 @@
+{
+  "name": "@slides/preview",
+  "version": "0.0.0",
+  "private": true,
+  "description": "JSX のデッキを Vite でライブプレビューする",
+  "type": "module",
+  "exports": {
+    ".": "./src/components/deck-viewer.tsx",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "panda:codegen": "panda codegen",
+    "prepare": "panda codegen",
+    "test:e2e": "playwright test",
+    "typecheck": "panda codegen && vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "@slides/deck": "workspace:*",
+    "@vitejs/plugin-react": "catalog:tooling",
+    "kiso.css": "catalog:css",
+    "lucide-react": "catalog:react",
+    "react": "catalog:react",
+    "react-aria-components": "catalog:react",
+    "vite": "catalog:tooling"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:tooling",
+    "@pandacss/dev": "catalog:css",
+    "@pandacss/preset-base": "catalog:css",
+    "@pandacss/preset-panda": "catalog:css",
+    "@pandacss/vite": "catalog:css",
+    "@playwright/test": "catalog:tooling",
+    "@slides/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "react-dom": "catalog:react",
+    "vite-plus": "catalog:tooling"
+  }
+}

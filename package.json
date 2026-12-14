@@ -1,0 +1,42 @@
+{
+  "name": "@slides/monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "JSX で書いたスライドを PDF にし、ブラウザでプレビューするモノレポ",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "vp run -r build",
+    "check": "vp run @slides/preview#panda:codegen && vp check",
+    "fix": "vp run @slides/preview#panda:codegen && vp check --fix",
+    "knip": "knip",
+    "pdf": "vp run -r pdf",
+    "preview": "vp run --no-cache -r --parallel preview",
+    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 skills check",
+    "skills:install": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 skills install -a pi -y",
+    "test:e2e": "vp run --no-cache -r test:e2e",
+    "typecheck": "vp run -r typecheck"
+  },
+  "devDependencies": {
+    "@slides/forge": "workspace:*",
+    "@tanstack/intent": "catalog:tooling",
+    "chrome-devtools-mcp": "catalog:tooling",
+    "knip": "catalog:tooling",
+    "skills": "catalog:tooling",
+    "ultracite": "catalog:lint",
+    "vite-plus": "catalog:tooling"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.29.0",
+  "intent": {
+    "skills": [
+      "ultracite"
+    ]
+  }
+}

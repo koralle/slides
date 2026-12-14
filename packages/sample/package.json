@@ -1,0 +1,28 @@
+{
+  "name": "@slides/sample",
+  "version": "0.0.0",
+  "private": true,
+  "description": "スライドのサンプル（@slides/deck と @slides/preview の使い方）",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vp build",
+    "pdf": "deck-pdf src/pdf.tsx",
+    "preview": "vp dev",
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "devDependencies": {
+    "@slides/deck": "workspace:*",
+    "@slides/forge": "workspace:*",
+    "@slides/preview": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "vite": "catalog:tooling",
+    "vite-plus": "catalog:tooling"
+  }
+}

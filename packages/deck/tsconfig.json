@@ -1,0 +1,7 @@
+{
+  "extends": "@slides/forge/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

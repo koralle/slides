@@ -1,0 +1,62 @@
+/*
+ * スライドの書体。PDF は `pdf.ts` が同じファイルを takumi に登録するので、
+ * プレビューと PDF で同じバイト列になる（改行位置が食い違わない）。
+ */
+@font-face {
+  font-family: "LINE Seed JP";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/LINESeedJP-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "LINE Seed JP";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/LINESeedJP-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "UDEV Gothic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/UDEVGothic-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "UDEV Gothic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/UDEVGothic-Bold.ttf") format("truetype");
+}
+
+/* PDF は `pdf.ts` が同じ指定を takumi に渡す。 */
+:where(pre, code, kbd, samp) {
+  font-family: "UDEV Gothic", monospace;
+}
+
+/*
+ * PDF は `pdf.ts` が同じ指定を takumi に渡す。
+ *
+ * `[class]` を除けるのは、kiso.css より優先させるためにレイヤー無しで書く必要が
+ * あるため。素の `p` にすると Panda の `css({ fontSize })`（@layer utilities）にも
+ * 勝ってしまい、プレビューだけ文字サイズが変わる。
+ */
+p:not([class]) {
+  font-size: 24px;
+}
+
+/*
+ * kiso.css（リセット）はスライド向けではないので、その `text-decoration-line: unset`
+ * より優先させる。PDF も同じ指定を takumi に渡す。
+ */
+a:any-link {
+  /* 色は `theme.ts` の `SLIDE_THEME.link` と同じ値（CSS からは読めないので直書き）。 */
+  color: #0969da;
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+}

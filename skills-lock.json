@@ -1,0 +1,109 @@
+{
+  "skills": {
+    "a11y-debugging": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "6171db1f81edc051f5759c49f4b41c3f80fc1b5cc0ed281bcaf0eb07735c4c4a",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/a11y-debugging/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "chrome-devtools": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "d3db4ffec680eb7d8d4f314afebbec32b1993e2b445d7937565fe9a9e3564cc7",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/chrome-devtools/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "chrome-devtools-cli": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "76893b8e50a10076e9cf4fa20b6ae496da04f461a99fa72c769070d3e97aff22",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/chrome-devtools-cli/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "cookie-debugging": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "764da47233e1ec9cdfa3152560b916d44a984be5d7a198aca18407e581b02c2e",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/cookie-debugging/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "debug-optimize-lcp": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "ab3fd933455c3c130c1e9fefebff3d5c29180d5718487ae7b0e68e3035faf362",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/debug-optimize-lcp/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "inspect-in-devtools": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "c63064a31b5b92379e179c37f329c69f599680f028de8fb84923624068f0ac8b",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/inspect-in-devtools/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "memory-leak-debugging": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "9de492427bd28a4fe20ef559a3758073ab92726e82d5226541497a1f95f3e707",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/memory-leak-debugging/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "modern-web-guidance": {
+      "commit": "4dd968349e54ca45a05dd5c818fb035c9054b022",
+      "computedHash": "9e69ce00dc314b64f6664031b70295ea46c7de93ac682c624808df6e48e08b66",
+      "ref": "v1.0.0",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "troubleshooting": {
+      "commit": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "computedHash": "2bc9b1c7e87c48155deadf1688fb4244718822691030fdf252c70f7712091eae",
+      "ref": "8ba2ac945ebaf1adb92208c29f3a30e73a920956",
+      "skillPath": "skills/troubleshooting/SKILL.md",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
+      "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-view-transitions": {
+      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "computedHash": "d5bdffc1f132ae0d6d9260c260ae206d48cd83cb148e3e3b75fc1a3b94b249fa",
+      "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "skillPath": "skills/react-view-transitions/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
+      "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

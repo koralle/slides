@@ -1,0 +1,31 @@
+{
+  "name": "@slides/deck",
+  "version": "0.0.0",
+  "private": true,
+  "description": "JSX slides rendered to PDF with takumi-pdf",
+  "bin": {
+    "deck-pdf": "./bin/pdf.mjs"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./fonts.css": "./src/fonts.css",
+    "./pdf": "./src/pdf.tsx"
+  },
+  "scripts": {
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "@takumi-rs/helpers": "catalog:pdf",
+    "react": "catalog:react",
+    "shiki": "catalog:highlight",
+    "takumi-pdf": "catalog:pdf",
+    "vite": "catalog:tooling"
+  },
+  "devDependencies": {
+    "@slides/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "@types/react": "catalog:react",
+    "vite-plus": "catalog:tooling"
+  }
+}
