@@ -7,9 +7,18 @@ import {
   Text,
   VisuallyHidden,
 } from "@yamada-ui/react";
+import { useAtomValue, useSetAtom } from "jotai";
+import { useEffect } from "react";
 
 import { css } from "../../styled-system/css";
-import { formatElapsed, useTimer } from "../hooks/use-timer";
+import {
+  elapsedAtom,
+  formatElapsed,
+  resetAtom,
+  runningAtom,
+  tickAtom,
+  toggleAtom,
+} from "../atoms/timer";
 
 const styles = {
   clock: css({
@@ -24,11 +33,24 @@ const styles = {
  * 発表用の経過時間。`role="timer"` は既定で `aria-live="off"` なので、1 秒ごとに
  * 読み上げが割り込むことはない（必要なときに値を読みに行ける）。
  *
- * 状態はこのコンポーネントが持つ。ツールバーはスライドを動かしても作り直されないので、
- * 一覧に切り替えても計測は続く。
+ * 状態は `atoms/timer.ts` が持つ。ツールバーはスライドを動かしても作り直されない
+ * ので、一覧に切り替えても計測は続く。
  */
 export const Timer = () => {
-  const { elapsed, reset, running, toggle } = useTimer();
+  const elapsed = useAtomValue(elapsedAtom);
+  const running = useAtomValue(runningAtom);
+  const toggle = useSetAtom(toggleAtom);
+  const reset = useSetAtom(resetAtom);
+  const tick = useSetAtom(tickAtom);
+
+  // 状態は時刻だけなので、進めるのは表示の側（`mm:ss` なら 1 秒刻みで足りる）。
+  useEffect(() => {
+    const id = running ? setInterval(tick, 1000) : undefined;
+
+    return () => {
+      clearInterval(id);
+    };
+  }, [running, tick]);
 
   return (
     <HStack gap="8px">

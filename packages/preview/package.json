@@ -20,6 +20,7 @@
     "@slides/deck": "workspace:*",
     "@vitejs/plugin-react": "catalog:tooling",
     "@yamada-ui/react": "catalog:react",
+    "jotai": "catalog:react",
     "kiso.css": "catalog:css",
     "motion": "catalog:react",
     "react": "catalog:react",

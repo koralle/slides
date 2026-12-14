@@ -94,8 +94,8 @@ export default deckPreviewConfig(import.meta.dirname);
 表示中のページ番号は URL の `#<n>` に残る。HMR やリロードで先頭に戻らない。
 
 ツールバーの右に経過時間のタイマー（`mm:ss`）がある。再生 / 一時停止と 0 に戻す
-ボタンだけで、状態はツールバー（`Timer`）が持つので、スライドを動かしても一覧に
-切り替えても計測は続く。読み上げは `role="timer"`（`aria-live="off"`）なので、 1 秒ごとに割り込まない。
+ボタンだけで、状態は jotai の atom（`src/atoms/timer.ts`）が持つので、スライドを
+動かしても一覧に切り替えても計測は続く。読み上げは `role="timer"`（`aria-live="off"`）なので、 1 秒ごとに割り込まない。
 
 ## ファイル構成
 
@@ -103,13 +103,13 @@ export default deckPreviewConfig(import.meta.dirname);
 | --- | --- |
 | `src/components/deck-viewer.tsx` | 組み立て。状態と部品を繋ぐだけで、表示の分岐だけを持つ |
 | `src/components/viewer-toolbar.tsx` | タイトル・ページ送り・一覧/全画面（`Button` / `ToggleButton`）とタイマー |
-| `src/components/timer.tsx` | 経過時間（`role="timer"`）と開始 / 一時停止 / リセット |
+| `src/components/timer.tsx` | 経過時間（`role="timer"`）の表示と、開始 / 一時停止 / リセットのボタン。1 秒ごとに `tickAtom` を叩く |
 | `src/components/slide-stage.tsx` | 等倍ステージ（`StageFrame`）と倍率計測、切り替えの View Transition |
 | `src/components/slide-grid/` | 一覧（`role="grid"` のサムネイル）。`index.tsx`（組み立て）/ `slide-row.tsx`（1 枚ぶんの行）/ `styles.ts` / `use-grid-keys.ts`（キーボード） |
 | `src/hooks/use-slide-navigation.ts` | 表示位置と一覧かどうか、URL のミラー、切り替え（`go` / `step`） |
 | `src/hooks/use-keyboard-shortcuts.ts` | キーボード操作（矢印・`hjkl`・`gg`・`O`・`F`） |
 | `src/hooks/use-fullscreen.ts` | 全画面の状態と `fullscreenchange` の購読 |
-| `src/hooks/use-timer.ts` | 経過時間（開始時刻からの差で出すのでずれない）と `mm:ss` の整形 |
+| `src/atoms/timer.ts` | タイマーの状態と遷移（jotai）。経過時間は開始時刻との差で出すのでずれない。`mm:ss` の整形も |
 | `src/components/viewer.css` | Panda で書けないものだけ（リセット・`body`・`::view-transition-*`） |
 | `src/vite.ts` | `deckPreviewConfig`（デッキ側の `vite.config.ts` から呼ぶ） |
 | `e2e/fixture/` | E2E の題材。20 枚のスライドを持つ最小のデッキ（`deckPreviewConfig` 経由で起動する） |
