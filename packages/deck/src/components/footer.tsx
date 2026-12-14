@@ -1,6 +1,17 @@
+import { createContext, useContext } from "react";
 import { PageNumber, TotalPages } from "takumi-pdf/primitives";
 
 import { css } from "../../styled-system/css";
+
+/**
+ * ページ番号。`PageNumber` / `TotalPages` は takumi が描くときしか値を出さず、
+ * ブラウザでは空になる（実測）。プレビューは自分の位置を知っているので、そこから
+ * 流して PDF と同じ数字を出す。値が無ければ PDF 用の要素にそのまま任せる。
+ */
+export const SlidePageContext = createContext<{
+  index: number;
+  total: number;
+} | null>(null);
 
 export interface DeckFooterProps {
   event?: string | undefined;
@@ -35,21 +46,27 @@ const formatDate = (date: string) => {
  * 背景は塗らない。全面に画像を敷くページ（`ImageRightLayout` など）でも
  * 帯で画像を切らないため。代わりに、画像の上では文字が読みにくくなる。
  *
- * shortcut: 通常フローの `PageNumber` がページごとに振り直されるのは未文書の挙動。
- * takumi-pdf を上げて番号が 1 で固定されたら、帯（`footer` オプション）に戻す。
+ * `PageNumber` がページごとに振り直されるのは、`Slide` が `footer` を
+ * `position: fixed` で置いているから（takumi のドキュメントが挙げる置き場所）。
+ * `absolute` に戻すと 1 ページずれるので、`Slide` の `footerSlot` を動かさないこと。
  */
 const footer = css({
   alignItems: "center",
   boxSizing: "border-box",
   color: "slideMuted",
   display: "flex",
-  fontSize: "18px",
-  height: "48px",
+  height: "slidePage",
   justifyContent: "space-between",
-  padding: "0 48px",
+  // Panda は `padding: "0 slidePage"` のような混在した値を展開しない（そのまま
+  // 出力されて無効になる）。左右だけなら論理ロングハンドで書く。
+  paddingInline: "slidePage",
+  textStyle: "slideLabel",
 });
 
 export const DeckFooter = ({ event, date }: DeckFooterProps) => {
+  // 早期 return より前に呼ぶ（フックの順序を揃える）。
+  const page = useContext(SlidePageContext);
+
   const left = [event, date === undefined ? undefined : formatDate(date)]
     .filter((part) => part !== undefined && part !== "")
     .join(" ");
@@ -62,7 +79,8 @@ export const DeckFooter = ({ event, date }: DeckFooterProps) => {
     <div className={footer}>
       <span>{left}</span>
       <span>
-        <PageNumber /> / <TotalPages />
+        {page === null ? <PageNumber /> : page.index} /{" "}
+        {page === null ? <TotalPages /> : page.total}
       </span>
     </div>
   );

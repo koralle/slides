@@ -274,5 +274,11 @@ devDependencies の `react-dom` / `@types/react-dom` は E2E のフィクスチ�
 | `tw` 属性（takumi の Tailwind 風ユーティリティ） | ブラウザは解釈しないので効かない |
 | フォント | `@slides/deck/fonts.css` が PDF と同じファイル（`packages/deck/fonts`）を `@font-face` で読む。デッキの `index.html` にフォントの `link` は要らない |
 | ページ分割 | `Slide` の中身が 720px を超えても改ページされない（PDF も同じで、はみ出した分はページ外に出る） |
+| ページ番号 | `PageNumber` / `TotalPages` は takumi でしか値を出さないので、`DeckFooter` が `SlidePageContext` での位置を優先する（このパッケージの `StageFrame` が流している） |
+
+**プレビューだけスタイルが消えるときは、まずレイヤー順を疑う**。Yamada UI の全体スタイル
+（`@layer global`）は、名前を宣言しないと Panda のユーティリティより後ろに並び、 `*, ::before, ::after` の `border-width: 0` が罫線を全部消す。`viewer.css` の `@layer reset, global, base, tokens, recipes, utilities;` がそのための宣言で、
+スライド側の CSS が当たらないときはここを見る（`packages/deck/README.md` の
+「プレビューと PDF を一致させる」も参照）。
 
 最終確認は `pnpm pdf` で出した PDF で行う。プレビューは「速く見る」ためのもの。

@@ -7,6 +7,7 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 | `packages/deck` | スライドの部品（`Slide` / レイアウト / `Code`）と PDF 生成（takumi-pdf） |
 | `packages/preview` | ブラウザ用のビューア（一覧・全画面・キー操作）と Vite の設定入口 |
 | `packages/sample` | サンプルのデッキ。書き方の実例 |
+| `packages/theme` | スライドの見た目の値と Panda CSS の設定（`@slides/deck` と各デッキで共有） |
 | `packages/forge` | tsconfig / Oxlint / Oxfmt の共通設定 |
 
 ## 必要なもの
@@ -51,8 +52,10 @@ packages/<deck>/
 │   ├── index.ts     # deck（タイトル・日付などのメタデータ）
 │   ├── pdf.tsx      # renderDeck を呼ぶ入口（`deck-pdf src/pdf.tsx`）
 │   └── slides.tsx   # Slide を並べた配列。1 要素 = 1 ページ
+├── panda.config.ts  # slidePandaConfig({ include }) の 1 行（テーマは @slides/theme）
+├── styled-system/   # 生成物。`css()` を使うなら要る（手で編集しない）
 ├── vite.config.ts   # deckPreviewConfig(import.meta.dirname) の 2 行
-└── package.json
+└── package.json     # panda:codegen の script と @pandacss/dev
 ```
 
 書き方の詳細は [`packages/deck/README.md`](packages/deck/README.md)、プレビューの

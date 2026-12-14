@@ -59,6 +59,7 @@ catalogs:
 
   tooling:
     "@axe-core/playwright": 4.14.1
+    "@pandacss/mcp": 2.7.0
     "@playwright/test": 1.66.0
     "@tanstack/intent": 0.5.7
     "@vitejs/plugin-react": 6.3.1

@@ -9,6 +9,7 @@ export interface SlideRowProps {
   index: number;
   isCurrent: boolean;
   scale: number;
+  total: number;
   onOpen: () => void;
   /** 1 枚目のカードだけ、倍率を測るために観測する。 */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -26,6 +27,7 @@ export const SlideRow = ({
   index,
   isCurrent,
   scale,
+  total,
   onOpen,
   ref,
 }: SlideRowProps) => (
@@ -48,7 +50,7 @@ export const SlideRow = ({
   >
     <Box aria-colindex={1} role="gridcell" style={{ display: "contents" }}>
       <Box inert>
-        <StageFrame scale={scale} thumb>
+        <StageFrame page={{ index: index + 1, total }} scale={scale} thumb>
           {slide}
         </StageFrame>
       </Box>

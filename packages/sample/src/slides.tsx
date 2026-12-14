@@ -1,15 +1,22 @@
 import {
+  CardGridLayout,
   CenterLayout,
   Code,
   ContentLayout,
   DeckFooter,
+  ListLayout,
+  QuoteLayout,
+  SectionLayout,
   Slide,
-  SLIDE_THEME,
+  StatsLayout,
+  TableLayout,
   TitleLayout,
+  TwoColumnLayout,
 } from "@slides/deck";
 import type { SlideProps } from "@slides/deck";
 import type { ReactNode } from "react";
 
+import { css } from "../styled-system/css";
 import { deck } from "./index";
 
 const Frame = (props: SlideProps) => (
@@ -19,13 +26,23 @@ const Frame = (props: SlideProps) => (
   />
 );
 
+// マーカーは kiso.css（プレビュー）と `globalCss`（PDF）が消すので、明示する。
+// `@slides/deck` と同じトークンで書ける（このパッケージも同じ Panda 設定を使う）。
+const list = css({
+  gap: "slideItem",
+  listStyleType: "disc",
+  margin: 0,
+  paddingInlineStart: "slideColumn",
+  textStyle: "slideList",
+});
+
 const List = ({ children }: { children: ReactNode }) => (
-  <ul style={{ lineHeight: 1.6, margin: 0, paddingInlineStart: 32 }}>
-    {children}
-  </ul>
+  <ul className={list}>{children}</ul>
 );
 
-const muted = { color: SLIDE_THEME.muted, margin: 0 } as const;
+// このデッキも `panda.config.ts`（= `@slides/theme` の設定）から `css()` を生成して
+// いるので、`@slides/deck` の部品と同じトークン名で書ける。
+const muted = css({ color: "slideMuted", margin: 0 });
 
 export const slides = [
   <Frame key="cover">
@@ -35,7 +52,7 @@ export const slides = [
 
   <Frame key="about">
     <ContentLayout heading="このデッキについて">
-      <p style={muted}>
+      <p className={muted}>
         スライドを React の要素として書き、PDF
         に焼く。ヘッドレスブラウザは起動しない。
       </p>
@@ -74,7 +91,7 @@ export const slides = [
           pnpm --filter @slides/sample pdf
         `}
       </Code>
-      <p style={muted}>
+      <p className={muted}>
         プレビューは速く見るためのもの。最終確認は PDF で行う。
       </p>
     </ContentLayout>
@@ -112,6 +129,107 @@ export const slides = [
         `}
       </Code>
     </ContentLayout>
+  </Frame>,
+
+  <Frame key="layouts">
+    <SectionLayout
+      number="APPENDIX"
+      subtitle="ここからは部品の見本。1 ページ = 1 レイアウト。"
+      title="レイアウト"
+    />
+  </Frame>,
+
+  <Frame key="layout-list">
+    <ListLayout
+      heading="ListLayout"
+      items={[
+        "1 要素 = 1 ページ。Slide を並べるだけでページになる。",
+        "行間は gap で持ち、li の黒丸はそのまま使う。",
+        <>
+          リンクや <code>code</code> もそのまま入る。
+        </>,
+      ]}
+    />
+  </Frame>,
+
+  <Frame key="layout-two-column">
+    <TwoColumnLayout
+      heading="TwoColumnLayout"
+      left={
+        <>
+          <p className={muted}>左右に分ける。幅は `ratio` で 3 通り。</p>
+          <List>
+            <li>左に文章・右にコード</li>
+            <li>Before / After の比較</li>
+            <li>図と説明</li>
+          </List>
+        </>
+      }
+      ratio="right"
+      right={
+        <Code lang="tsx" size="sm" title="src/slides.tsx">
+          {`
+            <TwoColumnLayout
+              heading="入口は 2 つ"
+              ratio="right"
+              left={<List>...</List>}
+              right={<Code ... />}
+            />
+          `}
+        </Code>
+      }
+    />
+  </Frame>,
+
+  <Frame key="layout-cards">
+    <CardGridLayout
+      columns="three"
+      heading="CardGridLayout"
+      items={[
+        {
+          title: "1 要素 = 1 ページ",
+          body: "Slide を並べるだけでページになる。",
+        },
+        {
+          title: "スタイルは静的",
+          body: "Panda のクラスだけで組む。props では見た目を変えない。",
+        },
+        {
+          title: "プレビュー = PDF",
+          body: "同じソースから両方を出す。最終確認は PDF で。",
+        },
+      ]}
+    />
+  </Frame>,
+
+  <Frame key="layout-stats">
+    <StatsLayout
+      columns="three"
+      heading="StatsLayout"
+      items={[
+        { label: "登録している Shiki の文法", value: "13" },
+        { label: "ヘッドレスブラウザの起動回数", value: "0" },
+        { label: "スライドの実寸", value: "1280x720" },
+      ]}
+    />
+  </Frame>,
+
+  <Frame key="layout-quote">
+    <QuoteLayout
+      quote="プレビューは速く見るためのもの。最終確認は PDF で行う。"
+      source="README"
+    />
+  </Frame>,
+
+  <Frame key="layout-table">
+    <TableLayout
+      headers={["import 元", "中身", "使う場面"]}
+      heading="TableLayout"
+      rows={[
+        ["@slides/deck", "Slide / 色 / 寸法 / 型", "スライドを書く"],
+        ["@slides/deck/pdf", "renderDeck", "PDF を作る"],
+      ]}
+    />
   </Frame>,
 
   <Frame key="end">

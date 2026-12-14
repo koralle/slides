@@ -1,0 +1,24 @@
+{
+  "name": "@slides/theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "スライドの見た目の値と Panda CSS の設定（`@slides/deck` と各デッキで共有する）",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./panda": "./src/panda.ts"
+  },
+  "scripts": {
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "@pandacss/dev": "catalog:css",
+    "@pandacss/preset-base": "catalog:css",
+    "@pandacss/preset-panda": "catalog:css"
+  },
+  "devDependencies": {
+    "@slides/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "vite-plus": "catalog:tooling"
+  }
+}

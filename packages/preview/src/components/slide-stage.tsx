@@ -1,4 +1,4 @@
-import { SLIDE_SIZE } from "@slides/deck";
+import { SLIDE_SIZE, SlidePageContext } from "@slides/deck";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -107,6 +107,11 @@ export interface StageFrameProps {
   scale: number;
   thumb?: boolean;
   /**
+   * フッターのページ番号（1 始まり）。PDF は takumi の `PageNumber` が振るが、
+   * ブラウザでは空になるので、プレビューは自分の位置を渡す。
+   */
+  page?: { index: number; total: number } | undefined;
+  /**
    * スライドの位置（`2 / 5`）。読み上げが文脈を持てるように `group` で包む。
    * 一覧のサムネイルは外側で `inert` にしているので渡さない。
    */
@@ -121,6 +126,7 @@ export const StageFrame = ({
   children,
   scale,
   thumb = false,
+  page,
   label,
 }: StageFrameProps) => {
   // CSS 変数の契約は型付き変数で固定する（landmines は関数の明示的な返り値型を禁じている）。
@@ -137,7 +143,7 @@ export const StageFrame = ({
         className={cx(styles.stage, "slide-stage")}
         role={label === undefined ? undefined : "group"}
       >
-        {children}
+        <SlidePageContext value={page ?? null}>{children}</SlidePageContext>
       </Box>
     </Box>
   );
@@ -171,7 +177,11 @@ export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
         exit={exitClass}
         key={index}
       >
-        <StageFrame label={`${index + 1} / ${total}`} scale={scale}>
+        <StageFrame
+          label={`${index + 1} / ${total}`}
+          page={{ index: index + 1, total }}
+          scale={scale}
+        >
           {slide}
         </StageFrame>
       </ViewTransition>

@@ -9,12 +9,7 @@ import { render } from "takumi-pdf";
 import type { ImagesInput, PdfMetadata, RenderOptions } from "takumi-pdf";
 
 import { css as slideStyle } from "../styled-system/css";
-import {
-  CODE_FONT_FAMILY,
-  DEFAULT_FONT_FACES,
-  SLIDE_SIZE,
-  SLIDE_THEME,
-} from "./index";
+import { DEFAULT_FONT_FACES, SLIDE_SIZE } from "./index";
 import type { DeckMeta } from "./index";
 
 /**
@@ -51,6 +46,10 @@ const FONT_DIR = path.join(import.meta.dirname, "..", "fonts");
 /**
  * スライドのクラスは Panda が吐いた `styled-system/styles.css` にしかない。takumi は
  * `css` オプションのスタイルシートを解釈するので、これをそのまま渡す。
+ *
+ * 要素の既定（`code` の等幅、素の `<p>` の大きさ、リンクの色と下線、`ul` のマーカー）も
+ * 同じファイルの `@layer base` に入っている（`panda.config.ts` の `globalCss`）。
+ * ブラウザも同じ CSS を読むので、既定は 1 箇所だけが持つ。
  */
 const STYLE_PATH = path.join(
   import.meta.dirname,
@@ -60,31 +59,10 @@ const STYLE_PATH = path.join(
 );
 
 /** スライドの外側（`Slide` の外に出た要素）の既定の書体。 */
-const main = slideStyle({ display: "block", fontFamily: "slide" });
+const main = slideStyle({ display: "block", fontFamily: "slideSans" });
 
 /** 1 つのフェイスで全コードポイントを賄う（`@font-face` の unicode-range 分割はしない）。 */
 const FULL_RANGE: [number, number][] = [[0, 0x10_ff_ff]];
-
-/**
- * takumi の UA スタイルシートは `code` / `pre` に等幅を当てず、リンクにも下線を引かないので
- * 明示的に当てる（プレビュー側は同じ指定が `fonts.css` にある）。
- *
- * `@layer base` に入れるのは、レイヤー無しの指定がレイヤー付きの指定に必ず勝つため。
- * Panda のユーティリティは `@layer utilities` にあり、ここを外すと `p` の 24px が
- * スライドの `css({ fontSize })` を上書きして PDF だけ大きくなる。この指定自体は
- * takumi の UA(18px)より後に来るので 24px はそのまま効く。
- */
-const BASE_CSS = `
-@layer base {
-  pre, code, kbd, samp { font-family: ${CODE_FONT_FAMILY}; }
-  p { font-size: 24px; }
-  a {
-    color: ${SLIDE_THEME.link};
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-`;
 
 /**
  * ビルドにネットワークを要さないよう同梱ファイルから読む。プレビュー（`fonts.css`）と
@@ -133,7 +111,7 @@ export const renderDeck = async ({
     size,
     margin,
     fonts: resolvedFonts,
-    css: [BASE_CSS, await deckStyles(), ...(css ?? [])],
+    css: [await deckStyles(), ...(css ?? [])],
     lang,
     metadata,
   };

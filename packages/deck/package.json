@@ -18,6 +18,7 @@
     "typecheck": "pnpm panda:codegen && vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "@slides/theme": "workspace:*",
     "@takumi-rs/helpers": "catalog:pdf",
     "react": "catalog:react",
     "shiki": "catalog:highlight",
@@ -26,8 +27,6 @@
   },
   "devDependencies": {
     "@pandacss/dev": "catalog:css",
-    "@pandacss/preset-base": "catalog:css",
-    "@pandacss/preset-panda": "catalog:css",
     "@slides/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",

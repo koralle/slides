@@ -17,14 +17,18 @@ export interface DeckMeta {
   event?: string;
 }
 
+// 見た目の値の出どころは `@slides/theme`（デッキのパッケージも同じものを使う）。
 export {
   CODE_FONT_FAMILY,
   CODE_FONT_FAMILY_NAME,
   DEFAULT_FONT_FACES,
   DEFAULT_FONT_FAMILY,
   FONT_FAMILY_NAME,
+  SLIDE_FONT_SIZE,
+  SLIDE_LINE_HEIGHT,
+  SLIDE_SPACE,
   SLIDE_THEME,
-} from "./theme";
+} from "@slides/theme";
 
 export { Code } from "./components/code";
 
@@ -34,20 +38,9 @@ export { Slide } from "./components/slide";
 
 export type { SlideProps } from "./components/slide";
 
-export { DeckFooter } from "./components/footer";
+export { DeckFooter, SlidePageContext } from "./components/footer";
 
 export type { DeckFooterProps } from "./components/footer";
 
-export {
-  CenterLayout,
-  ContentLayout,
-  ImageRightLayout,
-  TitleLayout,
-} from "./components/layout";
-
-export type {
-  CenterLayoutProps,
-  ContentLayoutProps,
-  ImageRightLayoutProps,
-  TitleLayoutProps,
-} from "./components/layout";
+// レイアウトは `components/layouts/` のバレルが持つ（1 レイアウト 1 ファイル）。
+export * from "./components/layouts";

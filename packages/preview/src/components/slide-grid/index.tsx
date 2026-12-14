@@ -85,6 +85,7 @@ export const SlideGrid = ({
           ref={slideIndex === 0 ? thumbRef : undefined}
           scale={scale}
           slide={slide}
+          total={slides.length}
         />
       ))}
     </Grid>

@@ -27,6 +27,7 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 - `packages/deck` — スライドの部品と PDF 生成。**本体はブラウザからも読める**ので、ネイティブ依存
   （takumi-pdf）は `@slides/deck/pdf` に隔離する
 - `packages/preview` — ブラウザ用ビューアと Vite の設定入口（`deckPreviewConfig`）。E2E もここ
+- `packages/theme` — スライドの見た目の値と Panda の設定（`slidePandaConfig`）。 **色・文字サイズ・余白を足すのはここ**。値は `src/theme.ts`、Panda への変換は `src/panda.ts`
 - `packages/sample` — サンプルのデッキ。デッキを増やすときの雛形
 - `packages/forge` — tsconfig / Oxlint / Oxfmt の共通設定。**全パッケージに効かせたい設定はここ**に置く
   （Vite+ はネストした lint / 整形の設定を無効にする。差は root `vite.config.ts` の `lint.overrides`）
@@ -36,7 +37,7 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 - **スライドの改行位置を PDF とプレビューで一致させる**。プレビューは等倍（1280x720）で組んで `transform: scale()` で縮小する。文字サイズを画面幅に合わせて伸縮させない
 - **`Slide` の `height: 100vh` と `breakAfter: page` を動かさない**。PDF の改ページがこれで決まる
   （ブラウザ側の上書きは `packages/preview` の `slide-stage.tsx` が持つ）
-- **`styled-system/` は生成物**（`packages/deck` と `packages/preview` に 1 つずつ）。手で編集しない。`panda codegen` も手で呼ばない（`pnpm check` / `pnpm fix` / 各パッケージの `typecheck` が走らせる）
+- **`styled-system/` は生成物**（`packages/deck` / `packages/preview` / `packages/sample` に 1 つずつ）。手で編集しない。`panda codegen` も手で呼ばない（`pnpm check` / `pnpm fix` / 各パッケージの `typecheck` が走らせる）
 - **`tw` 属性はブラウザでは効かない**（takumi 専用）。inline style か Panda の `css()` を使う
 - **ツールの入口は Vite+（`vp`）**。Vite の設定は `vite.config.ts`、lint / 整形 / タスク実行も同じファイル。 `vite` / `vitest` の import を戻さない（`vite-plus/prefer-vite-plus-imports` が落とす）
 

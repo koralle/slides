@@ -11,7 +11,12 @@ const config: KnipConfig = {
       // エージェントが `pnpm exec intent` で使う CLI。コードからは import しない。
       // `skills` は package.json のスクリプト（bin）から使うので knip が追える。
       // chrome-devtools-mcp もエージェントが MCP サーバーとして起動するだけで、コードからは import しない。
-      ignoreDependencies: ["@tanstack/intent", "chrome-devtools-mcp"],
+      // @pandacss/mcp（Panda のトークンを引く MCP）も同じ理由。
+      ignoreDependencies: [
+        "@pandacss/mcp",
+        "@tanstack/intent",
+        "chrome-devtools-mcp",
+      ],
     },
     "packages/forge": {
       // Oxlint の jsPlugins は specifier 文字列で読み、knip はこの 1 段を追えない。
@@ -30,7 +35,17 @@ const config: KnipConfig = {
     },
     // `"pdf": "deck-pdf src/pdf.tsx"` のエントリは knip が追えない（deck-pdf は
     // 未知の bin）。PDF の入口として明示する。
-    "packages/sample": { entry: ["src/pdf.tsx"] },
+    //
+    // Panda のプリセットは `@slides/theme` が `require.resolve` で実パスにして `presets`
+    // に渡す。knip はこの 1 段を追えず、`panda.config.ts` を持つパッケージの
+    // 「未リストの依存」として挙げるので、設定を持つパッケージで無視する。
+    "packages/sample": {
+      entry: ["src/pdf.tsx"],
+      ignoreDependencies: ["@pandacss/preset-base", "@pandacss/preset-panda"],
+    },
+    "packages/deck": {
+      ignoreDependencies: ["@pandacss/preset-base", "@pandacss/preset-panda"],
+    },
   },
   rules: {
     exports: "warn",

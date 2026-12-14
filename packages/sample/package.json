@@ -8,15 +8,19 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "panda:codegen": "panda codegen && panda cssgen",
+    "prepare": "panda codegen && panda cssgen",
     "build": "vp build",
     "pdf": "deck-pdf src/pdf.tsx",
     "preview": "vp dev",
-    "typecheck": "vp check --no-fmt --no-lint"
+    "typecheck": "pnpm panda:codegen && vp check --no-fmt --no-lint"
   },
   "devDependencies": {
+    "@pandacss/dev": "catalog:css",
     "@slides/deck": "workspace:*",
     "@slides/forge": "workspace:*",
     "@slides/preview": "workspace:*",
+    "@slides/theme": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",

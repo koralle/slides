@@ -51,7 +51,7 @@ type Lang =
   | "yml"
   | "zsh";
 
-/** 背景は `SLIDE_THEME.codeBackground` を使う（Shiki のテーマ背景は使わない）。 */
+/** 背景は `SLIDE_THEME.surface` を使う（Shiki のテーマ背景は使わない）。 */
 const THEME = "github-light";
 
 const highlighter = createHighlighterCoreSync({
@@ -109,32 +109,32 @@ const TOKEN_COLORS = new Map<string, string>([
 const block = css({
   display: "flex",
   flexDirection: "column",
-  gap: "8px",
+  gap: "slideTight",
   // 折り返しを効かせるため、flex 項目が中身の幅で伸びないようにする。
   minWidth: 0,
-  paddingBlock: "1rem",
+  // 字下げを消したあとの上下の余白。
+  paddingBlock: "slideLine",
 });
 
-const blockTitle = css({ color: "slideMuted", fontSize: "16px" });
+const blockTitle = css({ color: "slideMuted", textStyle: "slideCodeSmall" });
 
 const codeBlock = cva({
   base: {
-    background: "slideCodeBg",
-    border: "1px solid",
-    borderColor: "slideCodeBorder",
-    borderRadius: "12px",
+    background: "slideSurface",
+    borderColor: "slideLine",
+    borderRadius: "slidePanel",
+    borderStyle: "solid",
+    borderWidth: "slideHairline",
     color: "slideFg",
-    fontFamily: "slideCode",
-    lineHeight: 1.55,
     margin: 0,
     overflowWrap: "break-word",
-    padding: "24px",
+    padding: "slideGap",
     whiteSpace: "pre-wrap",
   },
   variants: {
     size: {
-      md: { fontSize: "18px" },
-      sm: { fontSize: "16px" },
+      md: { textStyle: "slideCode" },
+      sm: { textStyle: "slideCodeSmall" },
     },
   },
   defaultVariants: { size: "md" },

@@ -3,10 +3,15 @@
  * ユーティリティ（`@layer utilities`）に勝つ。`layer(reset)` で読んでレイヤーに
  * 載せ、ユーティリティに譲る。
  *
+ * `global` は Yamada UI（`UIProvider`）の全体スタイルのレイヤー。名前を宣言して
+ * おかないと最初に現れた場所（ユーティリティの後ろ）に並び、`*, ::before, ::after`
+ * の `border-width: 0` が Panda の罫線を全部消す（カードの上罫線がプレビューだけ
+ * 消える、実測）。`utilities` より前に入れて、部品側の指定を勝たせる。
+ *
  * `body` / `html` と `::view-transition-*` はグローバルな要素セレクタと擬似要素
  * なので Panda ではかけない（切り替えのクラス名は slide-stage.tsx と対）。
  */
-@layer reset, base, tokens, recipes, utilities;
+@layer reset, global, base, tokens, recipes, utilities;
 
 @import "kiso.css" layer(reset);
 

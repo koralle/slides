@@ -10,7 +10,9 @@ export interface SlideProps {
    */
   padding?: "md" | "none";
   align?: "center" | "start";
-  /** 本文の外に絶対配置するので、`padding` の下余白に収まる高さにすること。 */
+  /**
+   * 本文の外に `position: fixed` で置くので、`padding` の下余白に収まる高さにすること。
+   */
   footer?: ReactNode;
 }
 
@@ -20,7 +22,17 @@ export interface SlideProps {
  * はみ出して空ページが増えるので、この2つは動かさないこと。
  * `box-sizing: border-box` は `padding` を高さに含めるために要る。
  *
- * `footer` は絶対配置なのでフレックスに入らず、本文を押しのけない。
+ * 文字の組み方（サイズ・行高・太さ・書体）は `textStyle: "slideBody"` が持つ。
+ * プレビュー側は kiso.css の 1.5 が既定で入るのに、takumi の UA は `normal`
+ * （フォントの ascent+descent 任せで 1.1 前後）なので、明示しないと行の高さが違い、
+ * 下の行ほど PDF だけ上にずれていく。
+ * 個々の部品で `textStyle` を持つもの（`Code` / 箇条書き / 見出し）はそのままでよい。
+ *
+ * `footer` は `position: fixed` で置くのでフレックスに入らず、本文を押しのけない。
+ * `absolute` だと takumi が「次のページに載る要素」と数え、`PageNumber` が 1 ページ
+ * ずれる（1 ページ目が `2 / 15` になる。実測）。`fixed` は takumi のドキュメントが
+ * ページ番号の置き場所として挙げている形でもある。ブラウザ側は `.slide-stage` の
+ * `transform` が包含ブロックになるので、スライドの枠に収まる。
  * スタイルは Panda のクラス（静的な値だけ）で組む。
  */
 const slide = cva({
@@ -31,11 +43,10 @@ const slide = cva({
     color: "slideFg",
     display: "flex",
     flexDirection: "column",
-    fontFamily: "slide",
-    fontSize: "24px",
-    gap: "24px",
+    gap: "slideGap",
     height: "100vh",
     position: "relative",
+    textStyle: "slideBody",
   },
   variants: {
     align: {
@@ -43,7 +54,7 @@ const slide = cva({
       start: { justifyContent: "flex-start" },
     },
     padding: {
-      md: { padding: "48px" },
+      md: { padding: "slidePage" },
       none: { padding: "0" },
     },
   },
@@ -53,7 +64,7 @@ const slide = cva({
 const footerSlot = css({
   bottom: 0,
   left: 0,
-  position: "absolute",
+  position: "fixed",
   width: "100%",
 });
 
