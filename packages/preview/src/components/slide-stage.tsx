@@ -1,14 +1,8 @@
 import { SLIDE_SIZE, SlidePageContext } from "@slides/deck";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  Box,
-  Grid,
-  IconButton,
-  useResizeObserver,
-} from "@yamada-ui/react";
-import { useRef, ViewTransition } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useCallback, useRef, useState, ViewTransition } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { Button } from "react-aria-components";
 
 import { css, cx } from "../../styled-system/css";
 import { stepAndKeepFocus } from "../hooks/use-slide-navigation";
@@ -58,16 +52,42 @@ const styles = {
     position: "relative",
   }),
   /**
-   * 左右に重ねるボタン。見た目（枠・色・大きさ）は `IconButton` の props が持ち、
-   * ここは重ねる位置だけを持つ。スライドの内側に載せる（枠の余白 16px + 8px）。
-   * スライドの既定の padding は 80px なので、中身には被らない。
+   * 左右に重ねるボタンはスライド（白）の上に載るので、ツールバーのボタンとは
+   * 色を別に持つ。
    */
-  sideStart: css({
-    insetInlineStart: "24px",
+  side: css({
+    alignItems: "center",
+    backgroundColor: "surface",
+    borderColor: "border",
+    borderRadius: "999px",
+    borderStyle: "solid",
+    borderWidth: "1px",
+    color: "fg",
+    cursor: "pointer",
+    // 中央揃えは flex で取る（テキストのまま `placeItems` を使うと、匿名の
+    // グリッド項目が伸びて左寄せになる）。
+    display: "flex",
+    height: { base: "40px", _pointerCoarse: "44px" },
+    justifyContent: "center",
+    padding: 0,
     position: "absolute",
     top: "50%",
+    transform: "translateY(-50%)",
+    width: { base: "40px", _pointerCoarse: "44px" },
+    // 無効なボタンは hover しない（ツールバーのボタンと同じ）。
+    "&:hover:not(:disabled)": { backgroundColor: "hover" },
+    "&:disabled": { cursor: "default", opacity: 0.35 },
+    "&:focus-visible": {
+      outlineColor: "accent",
+      outlineOffset: "2px",
+      outlineStyle: "solid",
+      outlineWidth: "2px",
+    },
   }),
-  sideEnd: css({ insetInlineEnd: "24px", position: "absolute", top: "50%" }),
+  // スライドの内側に載せる（枠の余白 16px + 8px）。スライドの既定の padding は
+  // 80px なので、中身には被らない。
+  sideStart: css({ insetInlineStart: "24px" }),
+  sideEnd: css({ insetInlineEnd: "24px" }),
   frame: css({
     height: "calc(var(--slide-height) * var(--preview-scale))",
     width: "calc(var(--slide-width) * var(--preview-scale))",
@@ -133,19 +153,19 @@ export const StageFrame = ({
   const vars: StageStyle = stageVars(scale);
 
   return (
-    <Box
+    <div
       className={thumb ? cx(styles.frame, styles.thumb) : styles.frame}
       style={vars}
     >
-      <Box
+      <div
         aria-label={label}
         aria-roledescription={label === undefined ? undefined : "スライド"}
         className={cx(styles.stage, "slide-stage")}
         role={label === undefined ? undefined : "group"}
       >
         <SlidePageContext value={page ?? null}>{children}</SlidePageContext>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 
@@ -158,19 +178,38 @@ export interface SlideStageProps {
 }
 
 export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
+  const [scale, setScale] = useState(0);
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   /**
-   * 枠が入る倍率。測るのは `viewport`（枠の大きさを決める側）で、枠のほうは倍率に
-   * 依存するので測ると振動する。`useResizeObserver` は観測した値を次のフレームで
-   * 書き戻すので、レイアウトの途中で倍率が変わらない。
+   * 枠が入る倍率を測る。ref コールバックにしているのは、一覧に切り替えると
+   * `viewport` が作り直されるため。effect で 1 度だけ observe すると、外れた
+   * 古い要素を測り続けて倍率が 0 のままになる。
    */
-  const [viewportRef, { height, width }] = useResizeObserver<HTMLDivElement>();
-  const scale = Math.min(width / SLIDE_SIZE.width, height / SLIDE_SIZE.height);
+  const observeViewport = useCallback((node: HTMLElement | null) => {
+    const observer = new ResizeObserver((entries) => {
+      const [entry] = entries;
+
+      if (entry === undefined) {
+        return;
+      }
+
+      const { width, height } = entry.contentRect;
+      setScale(Math.min(width / SLIDE_SIZE.width, height / SLIDE_SIZE.height));
+    });
+
+    if (node !== null) {
+      observer.observe(node);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   return (
-    <Grid className={styles.viewport} ref={viewportRef}>
+    <div className={styles.viewport} ref={observeViewport}>
       <ViewTransition
         default="none"
         enter={enterClass}
@@ -191,36 +230,30 @@ export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
           機能は落ちない（ツールバーに同じものがある）。 */}
       {scale < MIN_SCALE_FOR_SIDE_BUTTONS ? null : (
         <>
-          <IconButton
+          <Button
             aria-label="前へ"
-            className={cx(styles.sideStart, "viewer-control")}
-            disabled={index <= 0}
-            icon={<ArrowLeftIcon />}
-            onClick={() => {
+            className={cx(styles.side, styles.sideStart)}
+            isDisabled={index <= 0}
+            onPress={() => {
               stepAndKeepFocus(step, -1, index, total, prevRef, nextRef);
             }}
             ref={prevRef}
-            rounded="full"
-            size="md"
-            transform="translateY(-50%)"
-            variant="surface"
-          />
-          <IconButton
+          >
+            <ArrowLeft aria-hidden="true" size={20} />
+          </Button>
+          <Button
             aria-label="次へ"
-            className={cx(styles.sideEnd, "viewer-control")}
-            disabled={index >= total - 1}
-            icon={<ArrowRightIcon />}
-            onClick={() => {
+            className={cx(styles.side, styles.sideEnd)}
+            isDisabled={index >= total - 1}
+            onPress={() => {
               stepAndKeepFocus(step, 1, index, total, prevRef, nextRef);
             }}
             ref={nextRef}
-            rounded="full"
-            size="md"
-            transform="translateY(-50%)"
-            variant="surface"
-          />
+          >
+            <ArrowRight aria-hidden="true" size={20} />
+          </Button>
         </>
       )}
-    </Grid>
+    </div>
   );
 };

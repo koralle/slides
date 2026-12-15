@@ -15,15 +15,13 @@
     "typecheck": "panda codegen && vp check --no-fmt --no-lint"
   },
   "dependencies": {
-    "@emotion/react": "catalog:react",
-    "@emotion/styled": "catalog:react",
     "@slides/deck": "workspace:*",
     "@vitejs/plugin-react": "catalog:tooling",
-    "@yamada-ui/react": "catalog:react",
     "jotai": "catalog:react",
     "kiso.css": "catalog:css",
-    "motion": "catalog:react",
+    "lucide-react": "catalog:react",
     "react": "catalog:react",
+    "react-aria-components": "catalog:react",
     "vite": "catalog:tooling"
   },
   "devDependencies": {

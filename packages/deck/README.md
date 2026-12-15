@@ -42,8 +42,8 @@ JSX で書いたスライドを PDF にする。中で [takumi-pdf](https://taku
 
 `repeat(3, 1fr)` や `minmax(0, 1fr)` は takumi でも効く（実測）。
 
-UI ライブラリ（Yamada UI など）は使わない。Emotion のクラスで塗るので PDF では
-何も出ず、`UIProvider` で包むと **ページが丸ごと空になる**（実測）。
+Emotion などの実行時のクラスで塗る UI ライブラリは使わない。PDF では何も出ず、
+プロバイダで包むと **ページが丸ごと空になる**（実測）。
 
 ## 使い方
 
@@ -190,7 +190,7 @@ PDF を作るのは `deck-pdf`（このパッケージの `bin/pdf.mjs`）。デ
 | ずれ | 原因 | 回避 |
 | --- | --- | --- |
 | 下の行ほど PDF だけ上にずれる | 既定の `line-height` が kiso.css の 1.5 と takumi の `normal` で違う | `Slide` が `lineHeight: 1.5` を明示する |
-| カードの上罫線が PDF だけ黒い / プレビューだけ消える | Panda は `border-top: 3px solid` と `border-color` を別クラスに吐く。shorthand が後ろに来ると色が `currentColor` に戻る。ブラウザは Yamada UI の `@layer global`（`border-width: 0`）が重なる | 罫線は**物理ロングハンド**（`borderTopWidth` / `borderTopStyle` / `borderTopColor`）で書く。レイヤー順は `packages/preview/src/components/viewer.css` が `global` を宣言して直す |
+| カードの上罫線が PDF だけ黒い / プレビューだけ消える | Panda は `border-top: 3px solid` と `border-color` を別クラスに吐く。shorthand が後ろに来ると色が `currentColor` に戻る | 罫線は**物理ロングハンド**（`borderTopWidth` / `borderTopStyle` / `borderTopColor`）で書く |
 | 箇条書きの丸がプレビューだけ消える | kiso.css が `list-style-type: ""` でマーカーを消す | 部品側で明示する（`ListLayout` は `disc`） |
 | 素の `<p>` / `<ul>` の余白が PDF だけ広い | kiso.css は `margin-block` を潰すが takumi の UA は残す | `panda.config.ts` の `globalCss` が kiso と同じだけ潰す（両レンダラ共通） |
 | フッターのページ番号がプレビューだけ空 | `PageNumber` / `TotalPages` は takumi でしか値を出さない | `SlidePageContext`（`DeckFooter`）にプレビューが位置を流す |

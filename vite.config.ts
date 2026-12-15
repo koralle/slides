@@ -33,11 +33,6 @@ export default defineConfig({
           // ResizeObserver は ref コールバックが返す cleanup で disconnect している
           // （React 19 の ref コールバックは cleanup を返せる）ので、この規則は当たらない。
           "react-doctor/effect-needs-cleanup": "off",
-          // 一覧は `role="grid"` の行にスライド全体を載せる。表（tr / td）にするのは
-          // 構造として無理があり、セルに名を与えるものでもない（行が `aria-label` を
-          // 持つ）。読み上げの契約は Playwright の axe で見ている。
-          "jsx-a11y/control-has-associated-label": "off",
-          "jsx-a11y/prefer-tag-over-role": "off",
         },
       },
     ],

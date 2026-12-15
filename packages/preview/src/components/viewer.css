@@ -3,15 +3,10 @@
  * ユーティリティ（`@layer utilities`）に勝つ。`layer(reset)` で読んでレイヤーに
  * 載せ、ユーティリティに譲る。
  *
- * `global` は Yamada UI（`UIProvider`）の全体スタイルのレイヤー。名前を宣言して
- * おかないと最初に現れた場所（ユーティリティの後ろ）に並び、`*, ::before, ::after`
- * の `border-width: 0` が Panda の罫線を全部消す（カードの上罫線がプレビューだけ
- * 消える、実測）。`utilities` より前に入れて、部品側の指定を勝たせる。
- *
  * `body` / `html` と `::view-transition-*` はグローバルな要素セレクタと擬似要素
  * なので Panda ではかけない（切り替えのクラス名は slide-stage.tsx と対）。
  */
-@layer reset, global, base, tokens, recipes, utilities;
+@layer reset, base, tokens, recipes, utilities;
 
 @import "kiso.css" layer(reset);
 
@@ -35,34 +30,6 @@
     system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
   /* 外枠の文字は画面幅に合わせて伸ばす（スライド側の px とは独立）。 */
   font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem);
-}
-
-/*
- * スライドの中は「素の HTML」。Yamada UI は全体スタイル（リセットと globalStyle）で
- * `appearance` を落とし、全要素に `overflow-wrap: break-word` を当てる。スライドには
- * 利用者の input / select が入り、改行位置は PDF と一致しなければならないので、
- * スライドの内側だけ UA の見た目と折り返しに戻す。レイヤーの外に置いて、Yamada UI の
- * どのレイヤーよりも優先させる。
- */
-.slide-stage,
-.slide-stage * {
-  overflow-wrap: normal;
-}
-
-/* タッチでは 44px を下回らない（WCAG 2.5.5）。Yamada UI のボタンの既定は 36px。 */
-@media (pointer: coarse) {
-  .viewer-control {
-    min-block-size: 44px;
-    min-inline-size: 44px;
-  }
-}
-
-.slide-stage :where(input, select, textarea, button) {
-  appearance: revert;
-  border: revert;
-  border-radius: revert;
-  background-color: revert;
-  color: revert;
 }
 
 /*

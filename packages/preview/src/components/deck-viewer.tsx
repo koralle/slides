@@ -1,4 +1,3 @@
-import { EmptyState, Grid, UIProvider } from "@yamada-ui/react";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -28,6 +27,10 @@ const styles = {
     display: "grid",
     minHeight: 0,
   }),
+  empty: css({
+    color: "muted",
+    margin: 0,
+  }),
 };
 
 export interface DeckViewerProps {
@@ -36,14 +39,9 @@ export interface DeckViewerProps {
 }
 
 const emptyState = (
-  <EmptyState.Root
-    description={
-      <>
-        slides.tsx に <code>Slide</code> を並べる。
-      </>
-    }
-    title="スライドが 1 枚も無い"
-  />
+  <p className={styles.empty}>
+    スライドが 1 枚も無い。slides.tsx に <code>Slide</code> を並べる。
+  </p>
 );
 
 export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
@@ -92,25 +90,22 @@ export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
   }
 
   return (
-    // 枠の地は viewer.css の暗い配色に合わせる（既定は light）。
-    <UIProvider config={{ defaultColorMode: "dark" }}>
-      <Grid className={styles.root}>
-        <ViewerToolbar
-          index={index}
-          isFullscreen={isFullscreen}
-          mode={mode}
-          step={step}
-          title={deck?.title}
-          toggleFullscreen={toggleFullscreen}
-          toggleMode={toggleMode}
-          total={total}
-        />
-        {/* 一覧でも同じランドマークを通す。切り替えるたびに main が消えると、
-            ランドマークで移動する読み上げが行き先を失う。 */}
-        <Grid aria-label="スライド" as="main" className={styles.main}>
-          {body}
-        </Grid>
-      </Grid>
-    </UIProvider>
+    <div className={styles.root}>
+      <ViewerToolbar
+        index={index}
+        isFullscreen={isFullscreen}
+        mode={mode}
+        step={step}
+        title={deck?.title}
+        toggleFullscreen={toggleFullscreen}
+        toggleMode={toggleMode}
+        total={total}
+      />
+      {/* 一覧でも同じランドマークを通す。切り替えるたびに main が消えると、
+          ランドマークで移動する読み上げが行き先を失う。 */}
+      <main aria-label="スライド" className={styles.main}>
+        {body}
+      </main>
+    </div>
   );
 };

@@ -1,13 +1,12 @@
-import { useWindowEvent } from "@yamada-ui/react";
-import { useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import type { Mode } from "./use-slide-navigation";
 
 const GG_TIMEOUT_MS = 1000;
 
 /**
- * 一覧では矢印キー・`Home` / `End`・`Enter` を `SlideGrid` が持つので、ここは
- * スライド表示だけで使う（`Enter` は一覧ではフォーカス中のスライドを開く）。
+ * 一覧では矢印キーと Home/End を `GridList`（React Aria）が持つので、ここは
+ * スライド表示だけで使う（`Enter` は一覧ではフォーカス中の項目を開く）。
  */
 const STEP_BY_KEY = new Map([
   [" ", 1],
@@ -52,13 +51,20 @@ const isControlKey = (event: KeyboardEvent) => {
   );
 };
 
-/** 一覧（`SlideGrid`）が持つキー。矢印と同じくフォーカスだけを動かし、選択は動かさない。 */
+/** 一覧で `GridList` が持つキー。矢印と同じくフォーカスだけを動かし、選択は動かさない。 */
 const isGridKey = (inGrid: boolean, key: string) =>
   inGrid && (key === "Home" || key === "End");
 
+const focusedItemKey = () => {
+  const active = document.activeElement;
+  const key = active instanceof HTMLElement ? active.dataset["key"] : undefined;
+
+  return key === undefined ? undefined : Number(key);
+};
+
 export interface KeyboardShortcutsOptions {
   total: number;
-  /** 一覧の矢印キーと Enter / Space は `SlideGrid` が持つので、ここでは扱わない。 */
+  /** 一覧の矢印キーは GridList が持つので、ここでは扱わない。 */
   inGrid: boolean;
   go: (next: number, nextMode?: Mode) => void;
   step: (delta: number) => void;
@@ -67,8 +73,8 @@ export interface KeyboardShortcutsOptions {
 }
 
 /**
- * リスナーは `useWindowEvent`（Yamada UI）に任せ、ここはキーの解釈だけを持つ。
- * `defaultPrevented` は一覧が既に扱ったキーで、重ねて動かさない。
+ * `useEffectEvent` で中身を持つので、リスナーの張り直しはマウント時の 1 回だけ。
+ * `defaultPrevented` は GridList などが既に扱ったキーで、重ねて動かさない。
  */
 export const useKeyboardShortcuts = ({
   total,
@@ -84,7 +90,7 @@ export const useKeyboardShortcuts = ({
    */
   const pendingGAt = useRef(0);
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (
       event.metaKey ||
       event.ctrlKey ||
@@ -135,6 +141,17 @@ export const useKeyboardShortcuts = ({
           break;
         }
 
+        case "Enter": {
+          // GridList は Enter を onAction に回さないので、フォーカス中の項目を開く。
+          const focused = focusedItemKey();
+
+          if (focused !== undefined) {
+            go(focused, "slide");
+          }
+
+          break;
+        }
+
         case "o":
         case "O": {
           toggleMode();
@@ -156,8 +173,17 @@ export const useKeyboardShortcuts = ({
     }
 
     event.preventDefault();
-  };
+  });
 
-  // `useWindowEvent` は最新のハンドラを呼ぶので、リスナーの張り直しは要らない。
-  useWindowEvent("keydown", onKeyDown);
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      onKeyDown(event);
+    };
+
+    window.addEventListener("keydown", listener);
+
+    return () => {
+      window.removeEventListener("keydown", listener);
+    };
+  }, []);
 };

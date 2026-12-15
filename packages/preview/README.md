@@ -73,11 +73,10 @@ export default deckPreviewConfig(import.meta.dirname);
 
 `hjkl` は Vim 風。大文字でも同じ。
 
-一覧では `SlideGrid` がキーボードを受け持つ。矢印キーで 2 次元に動き、 `Home` / `End` と数字キー（先頭一致の項目へ）も使える。`Enter` / `Space` / クリックで
+一覧では `GridList`（React Aria）がキーボードを受け持つ。矢印キーで 2 次元に動き、 `Home` / `End` と数字キー（先頭一致の項目へ）も使える。`Space` / クリックで
 そのスライドを開く。`hjkl` が効くのはスライド表示だけ。
 
-`Enter` はスライド表示では次のスライド、一覧ではフォーカス中のスライドを開く
-（一覧の `Enter` は行が受ける）。`Backspace` / `Delete` はスライド表示だけで効く。
+`Enter` はスライド表示では次のスライド、一覧ではフォーカス中のスライドを開く（一覧の `Enter` は `useKeyboardShortcuts` が `focusedItemKey()` で拾う）。`Backspace` / `Delete` はスライド表示だけで効く。
 
 `gg` は 1 秒以内に 2 回押す。他のキーを押すと 1 文字目は取り消される。一覧の切り替えは `O`（`G` を最後のスライドに使うため、`G` から移した）。
 
@@ -105,7 +104,8 @@ export default deckPreviewConfig(import.meta.dirname);
 | `src/components/viewer-toolbar.tsx` | タイトル・ページ送り・一覧/全画面（`Button` / `ToggleButton`）とタイマー |
 | `src/components/timer.tsx` | 経過時間（`role="timer"`）の表示と、開始 / 一時停止 / リセットのボタン。1 秒ごとに `tickAtom` を叩く |
 | `src/components/slide-stage.tsx` | 等倍ステージ（`StageFrame`）と倍率計測、切り替えの View Transition |
-| `src/components/slide-grid/` | 一覧（`role="grid"` のサムネイル）。`index.tsx`（組み立て）/ `slide-row.tsx`（1 枚ぶんの行）/ `styles.ts` / `use-grid-keys.ts`（キーボード） |
+| `src/components/slide-grid.tsx` | 一覧（`GridList`） |
+| `src/components/control-styles.ts` | ツールバーとタイマーで共有するボタンの見た目（Panda の `css()`） |
 | `src/hooks/use-slide-navigation.ts` | 表示位置と一覧かどうか、URL のミラー、切り替え（`go` / `step`） |
 | `src/hooks/use-keyboard-shortcuts.ts` | キーボード操作（矢印・`hjkl`・`gg`・`O`・`F`） |
 | `src/hooks/use-fullscreen.ts` | 全画面の状態と `fullscreenchange` の購読 |
@@ -153,45 +153,22 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 
 ## 実装上の注意
 
-### UI は Yamada UI
+### UI は React Aria
 
-ツールバーは `IconButton`（前後）と `Button`（一覧 / 全画面。押されている状態は `aria-pressed`）を `@yamada-ui/react` から使い、全体を `UIProvider` で包む。
-一覧は **Yamada UI に grid list が無い**ので、`role="grid"` / `role="row"` / `role="gridcell"` のマークアップとキーボード（矢印の 2 次元移動、`Home` / `End`、
-数字キーの先頭一致、`Enter` / `Space` で開く）を `slide-grid/` が持つ。
+ツールバーは `Button` / `ToggleButton`、一覧は `GridList`（`layout="grid"` + `selectionMode="single"`）。一覧の矢印移動、フォーカスの roving tabindex、
+選択状態（`aria-selected`）、フォーカスした項目のスクロールは React Aria が持つ。
+列数から 1 行ぶんを自前で計算したり `scrollIntoView` したりしない。
 
-- 行の `tabIndex` は表示中のスライドだけ 0（roving tabindex）。矢印で動かす先は `document.activeElement` の `data-key` から読むので、フォーカスと状態がずれない
-  （`use-grid-keys.ts`）
-- 列数は CSS が決めるので、1 行目と同じ `offsetTop` の枚数を数えて上下移動に使う
-- 一覧を開いたときと、`gg` / `G` などでスライドが飛んだときは、その行に
-  フォーカスを合わせる（`onOpen` はクリック・`Enter`・`Space` の共通の入口）
-- `aria-selected` と `data-selected` は自前で付ける（`styles.item` の `"&[data-selected]"` が表示中のカードを選ぶ）
-- スライドの倍率は 1 枚目のカードの `contentRect` から測る（`useResizeObserver`）
+- `Toolbar` は使っていない。矢印キーでフォーカスを動かすので、スライド送りの
+  ショートカットと取り合いになる
+- `onAction` はクリックでも Enter でも来なかったので、開く操作は `onSelectionChange`（クリック・`Space`・選択の解除）と、Enter の自前処理で拾う
+- 一覧を開いたときのフォーカスは `autoFocus`。`gg` / `G` で選択が飛んだときは `go()` の中で合わせる（矢印キーはフォーカスだけを動かし、選択は動かさない）
+- キーのハンドラは `event.defaultPrevented` を見て降りる。加えて、一覧では `Home` / `End` を `isGridKey` で明示的に手放している。`defaultPrevented` だけでは
+  降りきらず、スライド（選択）まで動いて矢印キーと振る舞いが食い違っていた
+- 一覧の `Enter` は `GridList` が `onAction` に回さないので、`useKeyboardShortcuts` がフォーカス中の項目の `data-key` を読んで開く
 
-### フックは Yamada UI のものを使う
-
-自前で書くのはドメインの都合が強いものだけにして、ブラウザ API の面倒は `@yamada-ui/react` のフックに任せる。
-
-| 用途 | 使うもの |
-| --- | --- |
-| 要素の大きさ（ステージとサムネイルの倍率） | `useResizeObserver`（次のフレームで書き戻すので `ResizeObserver` のループにならない） |
-| `window` のキー入力 | `useWindowEvent`（常に最新のハンドラを呼ぶので張り直しが要らない） |
-| `fullscreenchange` の購読 | `useEventListener`（`target` は getter で渡す） |
-
-自前で持つのは `use-slide-navigation`（位置・一覧かどうか・URL・View Transition）、 `use-keyboard-shortcuts`（キーの解釈）、`slide-grid/use-grid-keys`（一覧の移動）だけ。
-
-### 全体スタイルは当てない
-
-`UIProvider` の既定テーマはリセット（`styles.resetStyle`）と `globalStyle` を
-ドキュメント全体に流す。この 2 つはプレビューと噛み合わないので、`viewer.css` の `.slide-stage` で打ち消している。
-
-- リセットは `appearance: none` でチェックボックスを 0x0 にし、`border: 0` で `<input>` / `<select>` の見た目を消す。スライドには利用者の素の HTML が入る
-- `globalStyle` は全要素に `overflow-wrap: break-word` を当てる。改行位置が PDF と
-  ずれる（このパッケージが避けたいこと）
-- レイヤーは `viewer.css` の宣言より後ろに足されるので、打ち消しはレイヤーの外に置く
-
-`IconButton` / `Button` は Yamada UI の props（`variant` / `size` / `active`）で
-見た目を決める。押されている色だけは viewer の配色（Panda の `--colors-accent`）を
-参照する（Yamada UI の `active` は不透明度しか変えない）。
+アイコンは `lucide-react`。前後の矢印は `ArrowLeft` / `ArrowRight` で、ボタンは `display: flex` + `align-items` / `justify-content` で中央に置く（文字のままだと
+フォントのメトリクスでずれ、`placeItems` ではグリッド項目が伸びて左寄せになる）。
 
 ### スタイルは Panda CSS（`viewer.css` は残りもの）
 
@@ -202,13 +179,14 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 - **`pandacss()` には `cwd` を渡す**。既定は Vite の root で、それはデッキ側の `preview/` になる。`panda.config.ts` が見つからないと CSS が 1 行も出ないまま
   クラス名だけが付く（見た目が全部抜ける）
 - **数値は px で書く**。`padding: 8` は spacing トークンの 8（= 2rem）になる
-- **状態は `data-*` で選ぶ**。`"&[data-selected]": {...}` のように属性セレクタが
-  書けるので、`className` に状態を持ち回す必要は無い（`slide-grid/styles.ts`）
+- **React Aria の `data-*` をそのまま選べる**。`"&[data-selected]": {...}` のように
+  属性セレクタが書けるので、`className` に render props を渡す必要は無い
+  （`slide-grid.tsx`）
 - **`css()` の中から他のパッケージの値を参照しない**。`SLIDE_SIZE` は CSS 変数と
   して渡している（`slide-stage.tsx` の `stageVars`）
 
-`viewer.css` に残るのは、要素セレクタ（リセットと `body`）、擬似要素
-（`::view-transition-*`）、スライドの内側で UI ライブラリの全体スタイルを打ち消す `.slide-stage` の規則だけ。要素セレクタは全部 `:where()` で包んで詳細度 0 に
+`viewer.css` に残るのは、要素セレクタ（リセットと `body`）と擬似要素
+（`::view-transition-*`）だけ。セレクタは全部 `:where()` で包んで詳細度 0 に
 してある（Panda が吐く 1 クラス指定に負ける）。
 
 ### リセットは kiso.css
@@ -245,7 +223,8 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
   読み上げ専用の「スライド」を付けて `スライド 2 / 5` と読ませる
 - 端で「前へ / 次へ」が無効になるとブラウザはフォーカスを `body` に落とす。
   押した結果が無効化だったときは反対側のボタンへ移す
-- `O` / `F` は視覚ヒント（`aria-hidden`）だけで伝える
+- `aria-keyshortcuts` は React Aria の DOM props フィルタが落とすので、書いても
+  効かない。`O` / `F` は視覚ヒント（`aria-hidden`）だけで伝える
 - 一覧のサムネイルは `inert` で包む（`aria-hidden` ではない）。スライドに
   フォーカス可能な要素（リンク・入力欄）があると、`aria-hidden` の中に
   フォーカスできる要素が残って WCAG 4.1.2 に触れる。`inert` なら両方外れる
@@ -275,10 +254,5 @@ devDependencies の `react-dom` / `@types/react-dom` は E2E のフィクスチ�
 | フォント | `@slides/deck/fonts.css` が PDF と同じファイル（`packages/deck/fonts`）を `@font-face` で読む。デッキの `index.html` にフォントの `link` は要らない |
 | ページ分割 | `Slide` の中身が 720px を超えても改ページされない（PDF も同じで、はみ出した分はページ外に出る） |
 | ページ番号 | `PageNumber` / `TotalPages` は takumi でしか値を出さないので、`DeckFooter` が `SlidePageContext` での位置を優先する（このパッケージの `StageFrame` が流している） |
-
-**プレビューだけスタイルが消えるときは、まずレイヤー順を疑う**。Yamada UI の全体スタイル
-（`@layer global`）は、名前を宣言しないと Panda のユーティリティより後ろに並び、 `*, ::before, ::after` の `border-width: 0` が罫線を全部消す。`viewer.css` の `@layer reset, global, base, tokens, recipes, utilities;` がそのための宣言で、
-スライド側の CSS が当たらないときはここを見る（`packages/deck/README.md` の
-「プレビューと PDF を一致させる」も参照）。
 
 最終確認は `pnpm pdf` で出した PDF で行う。プレビューは「速く見る」ためのもの。

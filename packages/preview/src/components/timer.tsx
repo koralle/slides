@@ -1,14 +1,7 @@
-import {
-  HStack,
-  IconButton,
-  PauseIcon,
-  PlayIcon,
-  RotateCcwIcon,
-  Text,
-  VisuallyHidden,
-} from "@yamada-ui/react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect } from "react";
+import { Button } from "react-aria-components";
 
 import { css } from "../../styled-system/css";
 import {
@@ -19,8 +12,14 @@ import {
   tickAtom,
   toggleAtom,
 } from "../atoms/timer";
+import { controlStyles } from "./control-styles";
 
 const styles = {
+  group: css({
+    alignItems: "center",
+    display: "flex",
+    gap: "8px",
+  }),
   clock: css({
     fontVariantNumeric: "tabular-nums",
     margin: 0,
@@ -53,28 +52,30 @@ export const Timer = () => {
   }, [running, tick]);
 
   return (
-    <HStack gap="8px">
-      <Text className={styles.clock} role="timer">
-        <VisuallyHidden>{"経過時間 "}</VisuallyHidden>
+    <div className={styles.group}>
+      <p className={styles.clock} role="timer">
+        <span className={controlStyles.visuallyHidden}>{"経過時間 "}</span>
         {formatElapsed(elapsed)}
-      </Text>
-      <IconButton
+      </p>
+      <Button
         aria-label={running ? "タイマーを一時停止" : "タイマーを開始"}
-        className="viewer-control"
-        icon={running ? <PauseIcon /> : <PlayIcon />}
-        onClick={toggle}
-        size="sm"
-        variant="outline"
-      />
-      <IconButton
+        className={controlStyles.button}
+        onPress={toggle}
+      >
+        {running ? (
+          <Pause aria-hidden="true" size={16} />
+        ) : (
+          <Play aria-hidden="true" size={16} />
+        )}
+      </Button>
+      <Button
         aria-label="タイマーをリセット"
-        className="viewer-control"
-        disabled={elapsed === 0 && !running}
-        icon={<RotateCcwIcon />}
-        onClick={reset}
-        size="sm"
-        variant="outline"
-      />
-    </HStack>
+        className={controlStyles.button}
+        isDisabled={elapsed === 0 && !running}
+        onPress={reset}
+      >
+        <RotateCcw aria-hidden="true" size={16} />
+      </Button>
+    </div>
   );
 };
