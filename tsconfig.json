@@ -1,0 +1,8 @@
+{
+  "extends": "@slides/forge/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "include": ["*.ts"]
+}

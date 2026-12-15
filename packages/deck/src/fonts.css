@@ -1,0 +1,38 @@
+/*
+ * スライドの書体だけを持つファイル。PDF は `pdf.ts` が同じファイルを takumi に
+ * 登録するので、プレビューと PDF で同じバイト列になる（改行位置が食い違わない）。
+ *
+ * 要素の既定（`code` の等幅・`p` の大きさ・リンクの色と下線）はここではなく
+ * `panda.config.ts` の `globalCss` が持つ（PDF と共有するため）。
+ */
+@font-face {
+  font-family: "LINE Seed JP";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/LINESeedJP-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "LINE Seed JP";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/LINESeedJP-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "UDEV Gothic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/UDEVGothic-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "UDEV Gothic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/UDEVGothic-Bold.ttf") format("truetype");
+}
