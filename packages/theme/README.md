@@ -62,7 +62,7 @@ Panda では パレット → `tokens.colors`（`slideInk`）、役割 → `sema
 パッケージに `panda.config.ts` を置いて、これを export する。
 
 ```ts
-// packages/<deck>/panda.config.ts
+// slides/<deck>/panda.config.ts
 import { slidePandaConfig } from "@slides/theme";
 
 export default slidePandaConfig({

@@ -1,5 +1,8 @@
 packages:
   - "packages/*"
+  # 新しいスライドの雛形はワークスペースのパッケージにしない（pnpm new で複製する）
+  - "!packages/template"
+  - "slides/*"
 
 catalogMode: strict
 # CI の `pnpm install --frozen-lockfile` がロックファイル全体（4,300 行 / 385 エントリ）を
@@ -57,6 +60,7 @@ catalogs:
 
   tooling:
     "@axe-core/playwright": 4.14.1
+    "@inquirer/prompts": 10.0.0
     "@pandacss/mcp": 2.7.0
     "@playwright/test": 1.66.0
     "@tanstack/intent": 0.5.7

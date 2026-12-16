@@ -6,7 +6,8 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 | --- | --- |
 | `packages/deck` | スライドの部品（`Slide` / レイアウト / `Code`）と PDF 生成（takumi-pdf） |
 | `packages/preview` | ブラウザ用のビューア（一覧・全画面・キー操作）と Vite の設定入口 |
-| `packages/sample` | サンプルのデッキ。書き方の実例 |
+| `slides/sample` | サンプルのデッキ。書き方の実例 |
+| `packages/template` | 新しいスライドの雛形（`pnpm new` が複製する） |
 | `packages/theme` | スライドの見た目の値と Panda CSS の設定（`@slides/deck` と各デッキで共有） |
 | `packages/forge` | tsconfig / Oxlint / Oxfmt の共通設定 |
 
@@ -22,6 +23,8 @@ Node 26（`package.json` の `devEngines.runtime`）と pnpm 12。pnpm は corep
 | --- | --- |
 | `pnpm install` | 依存の導入（Panda の `styled-system` もここで生成される） |
 | `pnpm preview` | デッキを Vite でライブプレビュー（Vite Task が全デッキを並列で起動。常駐タスク） |
+| `pnpm new` | 対話プロンプトで `slides/<name>` に新しいデッキを作る（`pnpm install` まで走る） |
+| `pnpm new <name> [title]` | 引数で指定して非対話で作る（日付は今日、イベント名は空） |
 | `pnpm pdf` | 全デッキの PDF を `dist/` に出す |
 | `pnpm build` | 全パッケージのビルド（デッキは `vp build`） |
 | `pnpm check` | `vp check`（Oxfmt の整形検査 + Oxlint + 型検査。Ultracite の規則と JS プラグインは root の `vite.config.ts`） |
@@ -41,10 +44,12 @@ Node 26（`package.json` の `devEngines.runtime`）と pnpm 12。pnpm は corep
 
 ## スライドを書く
 
-デッキは `packages/<deck>` に置き、`packages/sample` を雛形にする。
+デッキは `slides/<deck>` に置く。新しく作るときは `pnpm new` を使う
+（`packages/template/deck` を複製し、`slides/<name>` を作って `pnpm install` まで走らせる）。
+引数なしならスライド名・タイトル・日付・イベント名を対話で聞き、`pnpm new <name> [title]` なら聞かない。
 
 ```text
-packages/<deck>/
+slides/<deck>/
 ├── preview/
 │   ├── index.html   # #root と <script type="module" src="/main.tsx">
 │   └── main.tsx     # deck と slides を DeckViewer に渡すだけ
@@ -57,6 +62,8 @@ packages/<deck>/
 ├── vite.config.ts   # deckPreviewConfig(import.meta.dirname) の 2 行
 └── package.json     # panda:codegen の script と @pandacss/dev
 ```
+
+`slides/sample` は全レイアウトの実例。
 
 書き方の詳細は [`packages/deck/README.md`](packages/deck/README.md)、プレビューの
 操作と実装は [`packages/preview/README.md`](packages/preview/README.md) にある。

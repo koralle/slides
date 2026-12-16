@@ -13,6 +13,8 @@ const config: KnipConfig = {
       // chrome-devtools-mcp もエージェントが MCP サーバーとして起動するだけで、コードからは import しない。
       // @pandacss/mcp（Panda のトークンを引く MCP）も同じ理由。
       ignoreDependencies: [
+        // packages/template（workspace 外）の pnpm new スクリプトが使う。
+        "@inquirer/prompts",
         "@pandacss/mcp",
         "@tanstack/intent",
         "chrome-devtools-mcp",
@@ -39,7 +41,7 @@ const config: KnipConfig = {
     // Panda のプリセットは `@slides/theme` が `require.resolve` で実パスにして `presets`
     // に渡す。knip はこの 1 段を追えず、`panda.config.ts` を持つパッケージの
     // 「未リストの依存」として挙げるので、設定を持つパッケージで無視する。
-    "packages/sample": {
+    "slides/*": {
       entry: ["src/pdf.tsx"],
       ignoreDependencies: ["@pandacss/preset-base", "@pandacss/preset-panda"],
     },

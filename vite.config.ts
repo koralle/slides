@@ -20,7 +20,7 @@ export default defineConfig({
     // Vite+ はネストした設定を無効にするので、パッケージごとの差分はここに置く。
     overrides: [
       {
-        files: ["packages/deck/**", "packages/sample/**"],
+        files: ["packages/deck/**", "packages/template/**", "slides/**"],
         rules: {
           // index.tsx は部品と定数をまとめて出すバレルで、slides.tsx はスライドの
           // 配列を出すデータモジュール。どちらも Fast Refresh の対象ではない。

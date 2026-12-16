@@ -24,7 +24,7 @@ strictest に無いものとして、次を足している。
 
 | オプション | 理由 |
 | --- | --- |
-| `target` / `lib` = `es2024` | 実行環境は Node 24。Cloudflare Workers に合わせる必要がないので最新の lib を使う |
+| `target` = `es2024` / `lib` = `es2024` + `esnext.temporal` | 実行環境は Node 26。Cloudflare Workers に合わせる必要がないので最新の lib を使い、Temporal API の型も入れる |
 | `module` = `preserve` / `moduleResolution` = `bundler` | ソースはバンドラが消費し、`noEmit` で型だけ見る。`NodeNext` の拡張子必須ルールを持ち込まない |
 | `moduleDetection` = `force` | 拡張子の無いファイルもモジュール扱いにして、グローバル汚染を防ぐ |
 | `resolveJsonModule` | 発表資料のメタデータを JSON で持つ想定（strictest には入っていない） |
@@ -47,13 +47,13 @@ TypeScript 7 は `moduleResolution: node10` 自体を廃止しており（`TS510
 | オプション | 理由 |
 | --- | --- |
 | `jsx` = `react-jsx` / `jsxImportSource` = `react` | 自動ランタイム。`jsxImportSource` は省略しても変換結果は同じだが、**knip がこの値を見て `react` を依存として数える**ので明示する（無いと `react` / `@types/react` が未使用と報告される） |
-| `lib` に `dom` | `@types/react` が DOM の型を参照するため |
+| `lib` に `dom`（と `esnext.temporal`） | `@types/react` が DOM の型を参照するため。`base.json` の `esnext.temporal` は `lib` の上書きで消えないよう残す |
 
 `tsx` は cwd の tsconfig を読むが、その `include` の外にあるファイルには `compilerOptions` を渡さない。デッキ（cwd）から別パッケージの `.tsx` を `exports` 経由で読むと classic 変換に落ちて `React is not defined` になるので、共有パッケージの JSX はファイル先頭の `// @jsxRuntime automatic` で自動ランタイムを固定する（`packages/deck` がその例）。
 
 ## `types` は自動で入らない
 
-型検査（Vite+ 同梱の tsrs）は `node_modules/@types` を自動では読まない。Node の API を使うパッケージは `@types/node` を入れたうえで `"types": ["node"]` を明示する（`packages/*` の `src/pdf.tsx` が該当）。
+型検査（Vite+ 同梱の tsrs）は `node_modules/@types` を自動では読まない。Node の API を使うパッケージは `@types/node` を入れたうえで `"types": ["node"]` を明示する（`slides/*` の `src/pdf.tsx` が該当）。
 
 ## 型チェック
 

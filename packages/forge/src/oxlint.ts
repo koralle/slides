@@ -16,6 +16,9 @@ const ignorePatterns = [
   ...(core.ignorePatterns ?? []),
   // skills CLI が skills-lock.json から配置するスキル（生成物）
   "**/.agents/skills/**",
+  // 雛形は複製前で依存を解決できない。中身の検査は `pnpm new` で作った
+  // `slides/<name>` 側で行う。
+  "**/packages/template/deck/**",
 ];
 
 /** `github` は eslint 9 を peer に引き込むので使わない。sonarjs / jsdoc / tsdoc も依存を増やす割に効かない。 */

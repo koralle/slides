@@ -1,8 +1,10 @@
 {
   "extends": "@slides/forge/tsconfig/base.json",
   "compilerOptions": {
+    "allowJs": true,
+    "lib": ["es2024", "esnext.temporal"],
     "module": "preserve",
     "moduleResolution": "bundler"
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "packages/template/bin/create.mjs"]
 }
