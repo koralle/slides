@@ -55,10 +55,15 @@ export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
     gridRef
   );
 
-  // 一覧からスライドへ戻ると GridList の項目が消え、フォーカスが body に落ちる。
-  // 初回表示では奪わず、戻ったときだけステージへ移す。
+  // 一覧の項目からスライドへ戻ると GridList の項目が消え、フォーカスが body に
+  // 落ちる。そのときだけステージへ移す（ツールバーのボタンから閉じたときは
+  // ボタンにフォーカスを残す）。初回表示でも奪わない。
   useEffect(() => {
-    if (previousMode.current === "grid" && mode === "slide") {
+    if (
+      previousMode.current === "grid" &&
+      mode === "slide" &&
+      document.activeElement === document.body
+    ) {
       stageRef.current?.focus({ preventScroll: true });
     }
 

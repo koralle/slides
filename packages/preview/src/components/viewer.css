@@ -37,8 +37,9 @@
  * 右へ流して、どちらに動いたかを位置で示す。一覧 ⇄ スライドの切り替えには型を
  * 付けていないので、ここは効かない。
  *
- * 動きを減らす設定ではアニメーション自体を宣言しない（motion ガイドの
- * no-preference 方式。後から 0s !important で打ち消さない）。
+ * 独自アニメーションは no-preference のときだけ宣言する（motion ガイドの
+ * 方式）。ただし reduce でもブラウザ既定のクロスフェードは走るので、それは
+ * 別途止める。
  */
 @keyframes preview-fade {
   from {
@@ -79,5 +80,15 @@
     animation:
       var(--duration-exit) ease-in both preview-fade reverse,
       var(--duration-move) ease-in-out both preview-slide reverse;
+  }
+}
+
+/* 独自の宣言が無くても、ブラウザ既定の view-transition クロスフェード
+ * （-ua-view-transition-fade-*）は reduce でも動くので止める。 */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

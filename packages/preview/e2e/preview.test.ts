@@ -260,6 +260,20 @@ test("一覧から O で戻ってもフォーカスはステージに残る", as
   await expect(page.getByRole("group", { name: `1 / ${TOTAL}` })).toBeFocused();
 });
 
+test("一覧をツールバーのボタンで閉じてもフォーカスはボタンに残る", async ({
+  page,
+}) => {
+  await page.keyboard.press("O");
+  await expect(page.getByRole("grid")).toBeVisible();
+
+  const toggle = page.getByRole("button", { name: "一覧" });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("grid")).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
 test("一覧では G で末尾に飛び、フォーカスも付いていく", async ({ page }) => {
   await page.keyboard.press("O");
   await expect(page.getByRole("grid")).toBeVisible();
@@ -327,6 +341,59 @@ test("アイコンボタンに title のツールチップがある", async ({ p
   await expect(
     page.getByRole("button", { name: "タイマーをリセット" })
   ).toHaveAttribute("title", "タイマーをリセット");
+});
+
+test("動きを減らす設定では View Transition のアニメーションを動かさない", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  // `ArrowRight` の前から一定時間だけ監視し、view-transition の擬似要素で
+  // running のアニメーションが 1 つも出ないことを見る。
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    document.documentElement.dataset["seenViewTransitions"] = "";
+
+    const sample = () => {
+      for (const animation of document.getAnimations()) {
+        if (animation.playState !== "running") {
+          continue;
+        }
+
+        const pseudo =
+          animation.effect instanceof KeyframeEffect
+            ? animation.effect.pseudoElement
+            : null;
+
+        if (
+          pseudo?.includes("view-transition") === true &&
+          !seen.includes(pseudo)
+        ) {
+          seen.push(pseudo);
+          document.documentElement.dataset["seenViewTransitions"] =
+            seen.join(",");
+        }
+      }
+    };
+
+    const id = window.setInterval(sample, 10);
+
+    window.setTimeout(() => {
+      window.clearInterval(id);
+    }, 1000);
+  });
+
+  await page.keyboard.press("ArrowRight");
+  await expectAt(page, 2);
+  await page.waitForTimeout(600);
+
+  const running = await page.evaluate(() => {
+    const value = document.documentElement.dataset["seenViewTransitions"] ?? "";
+
+    return value === "" ? [] : value.split(",");
+  });
+
+  expect(running).toEqual([]);
 });
 
 test("外枠はダーク、スライドはライトの配色で UA 部品を描く", async ({
