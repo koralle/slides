@@ -1,0 +1,176 @@
+---
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types and unused code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node の版は package.json の devEngines.runtime に従う。
+      - uses: ./.github/composite-actions/cache-and-install
+      - run: pnpm run check
+      - run: pnpm run typecheck
+      - run: pnpm run knip
+
+  build:
+    name: Preview builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # デッキは配布物を持たないので、ビルドが通ることをここで見る
+      # （型検査では拾えない Vite / Panda の配線切れを検出する）。
+      - run: pnpm run build
+
+  lockfile-policy:
+    name: Lockfile supply-chain policies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # `trustLockfile: true` で通常の install は検証を省いている。lockfile か
+      # その設定を触る PR でだけ検証を戻す（依存を変えない PR では払わない）。
+      # 差分を判定できないときは失敗ではなく「検証する」側に倒す（fail-closed）。ここで
+      # 検証を飛ばすと、`trustLockfile` を外す理由があった変更を確かめずに緑になる。
+      - name: Check whether the lockfile or its config changed
+        id: changed
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+        run: |
+          if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
+            # 浅い clone や ref 名の変化で比較できない場合。何も分からないので検証する。
+            echo "::warning::base ref と比較できないので検証します: $BASE_REF"
+            changed=true
+          else
+            files=(pnpm-lock.yaml pnpm-workspace.yaml)
+            if git diff --quiet "$BASE_REF...HEAD" -- "${files[@]}"; then
+              changed=false
+            else
+              changed=true
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      # 検証の install 1 回で足りるので、ここでは pnpm と Node だけ用意する。
+      - if: steps.changed.outputs.changed == 'true'
+        name: Setup pnpm and Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+          install: false
+      - if: steps.changed.outputs.changed == 'true'
+        name: Verify the lockfile against the policies
+        env:
+          PNPM_CONFIG_TRUST_LOCKFILE: "false"
+        run: pnpm install --frozen-lockfile
+
+  pdf:
+    name: Sample deck PDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # takumi-pdf の配線・フォント・改ページは PDF を出さないと分からない。
+      # AGENTS.md の「最終確認は `pnpm pdf`」を CI でも回す（build は Vite まで）。
+      - run: pnpm run pdf
+      # 見た目の確認用に PDF を残す。生成が失敗した時点でジョブは落ちるので条件は付けない。
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deck-pdfs
+          path: packages/*/dist/*.pdf
+          retention-days: 7
+          # 既定の warn では PDF が 0 件でも緑になる（fail-open の再発）ので落とす。
+          if-no-files-found: error
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # 設定に projects が無いのでブラウザは Chromium だけ。`--with-deps` は
+      # 実行に要る apt の依存（libnss3 など）を入れる。
+      - name: Install Playwright browsers
+        working-directory: packages/preview
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:e2e
+      # 失敗したときのレポート（トレースを開ける）を残す。成功時は要らない。
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: packages/preview/playwright-report/
+          retention-days: 7
+
+  skills:
+    name: Skills match skills-lock.json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
+      # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
+      - name: Check deployed skills against skills-lock.json
+        run: pnpm skills:check
+      # `skills check` は lock に無いディレクトリを無視するので、こちらで集合を見る。
+      - name: Check for skills that skills-lock.json does not track
+        run: |
+          set -euo pipefail
+          locked=$(jq -r '.skills | keys[]' skills-lock.json | sort)
+          installed=$(find .agents/skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
+          extra=$(comm -13 <(echo "$locked") <(echo "$installed"))
+          if [ -n "$extra" ]; then
+            echo "::error::lock に無いスキル: $extra"
+            exit 1
+          fi
+
+  # ruleset の Required status checks は「この 1 つだけ」を登録する。個別ジョブを登録すると、
+  # ジョブを改名した瞬間に必須チェックが静かに外れる（保護が消えたことに気づけない）。
+  ci-required:
+    name: CI required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: ${{ always() }}
+    needs: [check, build, lockfile-policy, pdf, e2e, skills]
+    steps:
+      # `if: always()` だけでは needs が失敗しても、この step が成功すればジョブは緑になる。
+      # 全 needs の結果を明示的に見る。`contains(needs.*.result, 'failure')` のような
+      # 部分チェックは cancelled / skipped を取りこぼすので使わない。
+      - name: Fail if any needed job did not succeed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS_JSON" \
+            | jq -e 'to_entries | all(.value.result == "success")'

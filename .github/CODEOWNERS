@@ -1,0 +1,30 @@
+# エージェントが触ると「自分の実行環境・権限・検証内容」を書き換えられてしまうパスだけを
+# オーナーに固定する。リポジトリ全体（`*`）は対象にしない。通常のスライドやコードの変更まで
+# レビュー必須にすると、本来見るべき差分が埋もれるため。
+#
+# このファイル単体では飾りで、効かせるには GitHub 側の ruleset で
+# "Require review from Code Owners" を有効にする必要がある。
+#
+# 注意: ディレクトリは末尾 `/` だけでは配下ファイルにマッチしないので `/**` を明示する。
+/.github/**           @koralle
+
+# `allowBuilds` は install 時にパッケージのコード実行を許可するリストで、catalog の版管理も
+# ここにある。つまり install の安全性と依存の実体を 1 ファイルで握っている。
+/pnpm-workspace.yaml  @koralle
+# lockfile は install される中身そのもの。`trustLockfile: true` で検証を省いているぶん、
+# ここを黙って書き換えられると supply-chain ポリシーを素通りする。
+/pnpm-lock.yaml       @koralle
+
+# CI が実行するスクリプトと、そのスクリプトが呼ぶツールの版。
+/package.json         @koralle
+# root だけでは `packages/*` 側の script 改変（例: `pdf` を `rm -rf` に差し替える）を
+# 取りこぼすので、ワークスペースの manifest も対象にする。
+**/package.json       @koralle
+# Vite+ の設定（タスク定義・lint / 整形の規則）は CI の実行内容そのもの。
+/vite.config.ts       @koralle
+
+# エージェント向けの規範と、そこから読み込むスキルの配置元。規範を自分に都合よく
+# 書き換えられないようにする。`.agents/**` は生成物だが、生成元の lock も含めて固定する。
+/AGENTS.md            @koralle
+/skills-lock.json     @koralle
+/.agents/**           @koralle

@@ -1,0 +1,13 @@
+name: Cache and install
+description: pnpm と Node を用意し、ロックファイルどおりに依存をインストールする
+
+runs:
+  using: composite
+  steps:
+    # ランタイムは package.json の devEngines.runtime（^26.0.0）に従う。
+    # `--frozen-lockfile` と `--no-runtime` は pnpm/setup が付与する。
+    - name: Setup pnpm and Node
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        cache: true
+        require-lockfile: true

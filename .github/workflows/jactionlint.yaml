@@ -1,0 +1,33 @@
+---
+name: jactionlint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  # ルール側（既定プロファイル）が更新されると、これまで通っていた workflow が
+  # 新たに引っかかることがある。PR / push が無いと気づけないので週 1 で回す。
+  schedule:
+    - cron: "0 0 * * 1" # 月曜 09:00 JST
+
+# 何も渡さない。ワークフローの読み取りだけをジョブに付ける。
+permissions: {}
+
+concurrency:
+  group: jactionlint-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  jactionlint:
+    name: Lint workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # 既定プロファイルは actionlint の検査に zizmor 相当のセキュリティ規則と方針規則を足したもの。
+      - uses: jdx/jactionlint@a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2

@@ -1,0 +1,18 @@
+node_modules
+dist
+
+# Panda CSS の生成物（`pnpm install` の prepare で作る）
+styled-system/
+
+# Playwright（E2E のレポートと失敗時のスナップショット）
+playwright-report/
+test-results/
+
+# エージェントの実行時状態と、skills CLI が取得したスキルの実体
+.pi/
+
+# macOS のメタデータ
+.DS_Store
+
+# Playwright MCP のスナップショットとスクリーンショット
+.playwright-mcp/
