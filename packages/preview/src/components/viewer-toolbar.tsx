@@ -1,11 +1,9 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRef } from "react";
 import { Button, ToggleButton } from "react-aria-components";
 
 import { css, cx } from "../../styled-system/css";
-import { stepAndKeepFocus } from "../hooks/use-slide-navigation";
 import type { Mode } from "../hooks/use-slide-navigation";
-import { buttonStyles, controlStyles } from "./control-styles";
+import { controlStyles, titleOf } from "./control-styles";
 import { Timer } from "./timer";
 
 const styles = {
@@ -64,8 +62,6 @@ export const ViewerToolbar = ({
   toggleFullscreen,
 }: ViewerToolbarProps) => {
   const label = title === undefined || title === "" ? "無題のデッキ" : title;
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
 
   return (
     <header className={styles.bar}>
@@ -73,13 +69,15 @@ export const ViewerToolbar = ({
       {total === 0 ? null : (
         <div className={styles.group}>
           <Button
+            aria-disabled={index <= 0}
             aria-label="前のスライド"
-            className={buttonStyles()}
-            isDisabled={index <= 0}
+            className={controlStyles.button}
             onPress={() => {
-              stepAndKeepFocus(step, -1, index, total, prevRef, nextRef);
+              if (index > 0) {
+                step(-1);
+              }
             }}
-            ref={prevRef}
+            ref={titleOf("前のスライド")}
           >
             <ArrowLeft aria-hidden="true" size={16} />
           </Button>
@@ -88,13 +86,15 @@ export const ViewerToolbar = ({
             {index + 1} / {total}
           </p>
           <Button
+            aria-disabled={index >= total - 1}
             aria-label="次のスライド"
-            className={buttonStyles()}
-            isDisabled={index >= total - 1}
+            className={controlStyles.button}
             onPress={() => {
-              stepAndKeepFocus(step, 1, index, total, prevRef, nextRef);
+              if (index < total - 1) {
+                step(1);
+              }
             }}
-            ref={nextRef}
+            ref={titleOf("次のスライド")}
           >
             <ArrowRight aria-hidden="true" size={16} />
           </Button>
@@ -103,7 +103,7 @@ export const ViewerToolbar = ({
       <div className={cx(styles.group, styles.groupEnd)}>
         <Timer />
         <ToggleButton
-          className={buttonStyles(mode === "grid")}
+          className={controlStyles.button}
           isSelected={mode === "grid"}
           onChange={toggleMode}
         >
@@ -113,7 +113,7 @@ export const ViewerToolbar = ({
           </span>
         </ToggleButton>
         <ToggleButton
-          className={buttonStyles(isFullscreen)}
+          className={controlStyles.button}
           isSelected={isFullscreen}
           onChange={toggleFullscreen}
         >

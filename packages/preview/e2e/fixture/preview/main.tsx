@@ -19,10 +19,7 @@ const slides: ReactNode[] = Array.from({ length: TOTAL }, (_, index) => (
         <label>
           <input type="checkbox" /> 同意する
         </label>
-        <select
-          aria-label="色"
-          style={{ backgroundColor: "#ffffff", colorScheme: "light" }}
-        >
+        <select aria-label="色">
           <option value="red">赤</option>
           <option value="blue">青</option>
         </select>

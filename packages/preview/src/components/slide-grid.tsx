@@ -24,6 +24,8 @@ const styles = {
     outline: "none",
     overflow: "auto",
     padding: "16px",
+    // サムネイルの色に合わせたスクロールバー（thumb と track は 7:1 ある）。
+    scrollbarColor: "var(--colors-muted) var(--colors-surface)",
     // フォーカスしたサムネイルを画面際に寄せない（GridList が自動でスクロールする）。
     scrollPadding: "16px",
   }),
@@ -34,18 +36,31 @@ const styles = {
     borderRadius: "12px",
     borderStyle: "solid",
     borderWidth: "1px",
+    // 画面外のサムネイルの描画を遅らせる。高さの目安を入れないとスクロールバーが揺れる。
+    containIntrinsicSize: "auto 210px",
+    contentVisibility: "auto",
     cursor: "pointer",
     display: "grid",
     outline: "none",
     padding: "8px",
     placeItems: "center",
-    "&[data-hovered]": {
-      backgroundColor: "hover",
+    "@media (hover: hover)": {
+      "&[data-hovered]": {
+        backgroundColor: "hover",
+      },
     },
+    "&:active": { scale: "0.98" },
     // 表示中のスライド。色だけで「表示中」を示さない（WCAG 1.4.1）。枠の太さでも区別する。
     "&[data-selected]": {
       borderColor: "accent",
       boxShadow: "inset 0 0 0 2px var(--colors-accent)",
+      // forced-colors は box-shadow を消すので、代わりに内側の outline で選択を示す。
+      "@media (forced-colors: active)": {
+        outlineColor: "Highlight",
+        outlineOffset: "-4px",
+        outlineStyle: "solid",
+        outlineWidth: "2px",
+      },
     },
     "&[data-focus-visible]": {
       outlineColor: "accent",

@@ -102,8 +102,12 @@ test("タイマーは開始・一時停止・リセットでき、スライド�
   await page.waitForTimeout(1200);
   await expect(timer).toHaveText(paused?.trim() ?? "");
 
-  await page.getByRole("button", { name: "タイマーをリセット" }).click();
+  const reset = page.getByRole("button", { name: "タイマーをリセット" });
+
+  await reset.click();
   await expect(timer).toHaveText(/経過時間 00:00/u);
+  // aria-disabled なので、リセット後もフォーカスはボタンに残る。
+  await expect(reset).toBeFocused();
 });
 
 test("ボタンにフォーカスがあるときの Enter はボタンの操作になる", async ({
@@ -166,12 +170,19 @@ test("O で一覧になり、サムネイルを選ぶとそのスライドが開
   const grid = page.getByRole("grid");
   await expect(grid).toBeVisible();
   await expect(grid.locator("[data-key]")).toHaveCount(TOTAL);
+  // 押下状態は aria-pressed から引いた背景色で示す。
+  await expect(page.getByRole("button", { name: "一覧" })).toHaveCSS(
+    "background-color",
+    "rgb(138, 164, 255)"
+  );
 
   await grid.locator('[data-key="4"]').click();
 
   await expect(grid).toBeHidden();
   await expectAt(page, 5);
   await expect(heading(page, 5)).toBeVisible();
+  // サムネイルが消えるので、フォーカスはステージへ移る。
+  await expect(page.getByRole("group", { name: `5 / ${TOTAL}` })).toBeFocused();
 });
 
 test("一覧では Enter でフォーカス中のスライドを開く", async ({ page }) => {
@@ -184,6 +195,9 @@ test("一覧では Enter でフォーカス中のスライドを開く", async (
 
   await expect(grid).toBeHidden();
   await expectAt(page, 12);
+  await expect(
+    page.getByRole("group", { name: `12 / ${TOTAL}` })
+  ).toBeFocused();
 });
 
 test("Shift 付きの大文字キーが効き、開き直した一覧でも Enter で開ける", async ({
@@ -234,6 +248,18 @@ test("一覧の矢印キーはフォーカスだけを動かし、スライド�
   await expectStays(page, 1);
 });
 
+test("一覧から O で戻ってもフォーカスはステージに残る", async ({ page }) => {
+  await page.keyboard.press("O");
+  await expect(page.getByRole("grid")).toBeVisible();
+  await expect(page.locator('[data-key="0"]')).toBeFocused();
+
+  await page.keyboard.press("O");
+
+  await expect(page.getByRole("grid")).toBeHidden();
+  await expectAt(page, 1);
+  await expect(page.getByRole("group", { name: `1 / ${TOTAL}` })).toBeFocused();
+});
+
 test("一覧では G で末尾に飛び、フォーカスも付いていく", async ({ page }) => {
   await page.keyboard.press("O");
   await expect(page.getByRole("grid")).toBeVisible();
@@ -260,7 +286,8 @@ test("端でボタンが無効になってもフォーカスは body に落ち�
 
   await expectAt(page, 1);
   await expect(prev).toBeDisabled();
-  await expect(next).toBeFocused();
+  // aria-disabled なので、無効になったボタン自身にフォーカスが残る。
+  await expect(prev).toBeFocused();
 });
 
 test("スライドの左右のボタンでも前後に動く", async ({ page }) => {
@@ -272,11 +299,49 @@ test("スライドの左右のボタンでも前後に動く", async ({ page }) 
   await next.click();
   await expectAt(page, 2);
 
-  // 押した結果無効になる側（2 枚目で「前へ」）は、フォーカスが body に落ちない。
+  // 押した結果無効になる側（2 枚目で「前へ」）も、フォーカスが body に落ちない。
   await prev.click();
   await expectAt(page, 1);
   await expect(prev).toBeDisabled();
-  await expect(next).toBeFocused();
+  await expect(prev).toBeFocused();
+});
+
+test("アイコンボタンに title のツールチップがある", async ({ page }) => {
+  await expect(
+    page.getByRole("button", { name: "前のスライド" })
+  ).toHaveAttribute("title", "前のスライド");
+  await expect(
+    page.getByRole("button", { name: "次のスライド" })
+  ).toHaveAttribute("title", "次のスライド");
+  await expect(page.getByRole("button", { name: "前へ" })).toHaveAttribute(
+    "title",
+    "前へ"
+  );
+  await expect(page.getByRole("button", { name: "次へ" })).toHaveAttribute(
+    "title",
+    "次へ"
+  );
+  await expect(
+    page.getByRole("button", { name: "タイマーを開始" })
+  ).toHaveAttribute("title", "タイマーを開始");
+  await expect(
+    page.getByRole("button", { name: "タイマーをリセット" })
+  ).toHaveAttribute("title", "タイマーをリセット");
+});
+
+test("外枠はダーク、スライドはライトの配色で UA 部品を描く", async ({
+  page,
+}) => {
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
+    "content",
+    "dark"
+  );
+
+  const scheme = await page
+    .getByRole("group", { name: `1 / ${TOTAL}` })
+    .evaluate((el) => getComputedStyle(el).colorScheme);
+
+  expect(scheme).toBe("light");
 });
 
 test("スライドが小さいときは重ねたボタンを出さない", async ({ page }) => {
