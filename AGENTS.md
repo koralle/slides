@@ -44,5 +44,5 @@ JSX で書いたスライドを PDF にし、ブラウザでも見られるよ�
 
 ## 完了前
 
-`pnpm check && pnpm typecheck && pnpm knip && pnpm test:e2e` を通す（E2E はブラウザの取得が要るので、
+`pnpm check && pnpm typecheck && pnpm knip && pnpm test && pnpm test:e2e` を通す（E2E はブラウザの取得が要るので、
 無い環境では省略してよい）。最終確認は `pnpm pdf` で出力した PDF で行う。

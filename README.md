@@ -31,6 +31,7 @@ Node 26（`package.json` の `devEngines.runtime`）と pnpm 12。pnpm は corep
 | `pnpm fix` | 上と同じものを自動修正（`vp check --fix`） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査（各パッケージの `vp check --no-fmt --no-lint`。Panda の生成は preview の `typecheck` が先に走らせる） |
 | `pnpm knip` | 未使用依存・export の検出 |
+| `pnpm test` | スライド生成 CLI のテスト（Node のテストランナー） |
 | `pnpm test:e2e` | プレビューの E2E（Playwright）。初回は `pnpm exec playwright install chromium` |
 | `pnpm skills:install` | `.agents/skills` を `skills-lock.json` から復元する |
 | `pnpm skills:check` | 配置物が `skills-lock.json` と一致しているか確認する |

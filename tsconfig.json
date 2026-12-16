@@ -6,5 +6,9 @@
     "module": "preserve",
     "moduleResolution": "bundler"
   },
-  "include": ["*.ts", "packages/template/bin/create.mjs"]
+  "include": [
+    "*.ts",
+    "packages/template/bin/create.mjs",
+    "packages/template/test/create.test.mjs"
+  ]
 }

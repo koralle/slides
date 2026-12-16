@@ -15,6 +15,7 @@
     "preview": "vp run --no-cache -r --parallel preview",
     "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 skills check",
     "skills:install": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 skills install -a pi -y",
+    "test": "node --test packages/template/test/create.test.mjs",
     "test:e2e": "vp run --no-cache -r test:e2e",
     "typecheck": "vp run -r typecheck"
   },

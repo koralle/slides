@@ -1,7 +1,15 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { input } from "@inquirer/prompts";
 
@@ -18,7 +26,7 @@ const today = () => Temporal.Now.plainDateISO().toString();
  * @param {string} value 入力された日付
  * @returns {boolean | string} 検証結果
  */
-const validateDate = (value) => {
+export const validateDate = (value) => {
   if (!datePattern.test(value)) {
     return "YYYY-MM-DD の形式で入れる";
   }
@@ -90,16 +98,44 @@ const copy = async (from, to, values) => {
 };
 
 /**
+ * @param {string} dest 生成先のディレクトリ
+ * @param {{ date: string, event: string, name: string, title: string }} meta スライドのメタデータ
+ * @returns {Promise<void>}
+ */
+export const writeDeck = async (dest, { date, event, name, title }) => {
+  const values = new Map([
+    ["__DATE__", date],
+    ["__EVENT__", JSON.stringify(event).slice(1, -1)],
+    ["__NAME__", name],
+    // JSON / TS の文字列リテラルと HTML の両方で壊れないようにエスケープする。
+    ["__TITLE__", JSON.stringify(title).slice(1, -1)],
+    [
+      "__TITLE_HTML__",
+      title.replaceAll(/[&<>"']/gu, (char) => `&#${char.codePointAt(0)};`),
+    ],
+  ]);
+
+  await copy(templateDir, dest, values);
+};
+
+/**
  * @param {string} value 入力されたスライド名
  * @returns {Promise<boolean | string>} 検証結果
  */
-const validateName = async (value) => {
+export const validateName = async (value) => {
   if (!slugPattern.test(value)) {
     return "英小文字・数字・ハイフンだけ（先頭は英小文字か数字）で入れる";
   }
 
   if (await exists(path.join(slidesDir, value))) {
     return `slides/${value} は既にある`;
+  }
+
+  if (
+    value === "monorepo" ||
+    (await exists(path.join(repoRoot, "packages", value)))
+  ) {
+    return `@slides/${value} は既にパッケージ名として使われている`;
   }
 
   return true;
@@ -157,11 +193,13 @@ const scaffold = async () => {
 };
 
 /**
+ * @param {AbortSignal} signal 中断するためのシグナル
  * @returns {Promise<number>} 終了コード
  */
-const installDependencies = async () => {
+const installDependencies = async (signal) => {
   const child = spawn("pnpm", ["install"], {
     cwd: repoRoot,
+    signal,
     stdio: "inherit",
   });
 
@@ -169,11 +207,18 @@ const installDependencies = async () => {
   /** @type {Promise<number>} */
   // oxlint-disable-next-line promise/avoid-new
   const finished = new Promise((resolve, reject) => {
+    /** @type {Error | undefined} */
+    let spawnError;
+
     child.on("error", (error) => {
-      reject(error);
+      spawnError = error;
     });
     child.on("close", (exitCode) => {
-      resolve(exitCode ?? 1);
+      if (spawnError === undefined) {
+        resolve(exitCode ?? 1);
+      } else {
+        reject(spawnError);
+      }
     });
   });
 
@@ -182,33 +227,111 @@ const installDependencies = async () => {
   return exitCode;
 };
 
-const main = async () => {
-  const { date, event, name, title } = await scaffold();
-  const dest = path.join(slidesDir, name);
+/**
+ * @param {string} dest 生成先のディレクトリ
+ * @param {string} lockfilePath lockfile のパス
+ * @param {string} originalLockfile 元の lockfile の中身
+ * @returns {Promise<void>}
+ */
+const undoScaffold = async (dest, lockfilePath, originalLockfile) => {
+  await rm(dest, { recursive: true, force: true });
+  await writeFile(lockfilePath, originalLockfile);
+};
+
+/**
+ * @param {{
+ *   date: string,
+ *   event: string,
+ *   install: (signal: AbortSignal) => Promise<number>,
+ *   name: string,
+ *   root?: string,
+ *   title: string,
+ * }} options 生成するデッキの情報
+ * @returns {Promise<number>} 終了コード
+ */
+export const createDeck = async ({
+  date,
+  event,
+  install,
+  name,
+  root = repoRoot,
+  title,
+}) => {
+  const dest = path.join(root, "slides", name);
 
   if (await exists(dest)) {
     console.error(`既に存在する: slides/${name}`);
-    process.exit(1);
+
+    return 1;
   }
 
-  const values = new Map([
-    ["__DATE__", date],
-    ["__EVENT__", JSON.stringify(event).slice(1, -1)],
-    ["__NAME__", name],
-    // JSON / TS の文字列リテラルと HTML の両方で壊れないようにエスケープする。
-    ["__TITLE__", JSON.stringify(title).slice(1, -1)],
-    [
-      "__TITLE_HTML__",
-      title.replaceAll(/[&<>"']/gu, (char) => `&#${char.codePointAt(0)};`),
-    ],
-  ]);
+  const lockfilePath = path.join(root, "pnpm-lock.yaml");
+  const originalLockfile = await readFile(lockfilePath, "utf-8");
+  const controller = new AbortController();
+  let interrupted = 0;
 
-  await copy(templateDir, dest, values);
+  const onSigint = () => {
+    interrupted = 130;
+    controller.abort();
+  };
 
-  const status = await installDependencies();
+  const onSigterm = () => {
+    interrupted = 143;
+    controller.abort();
+  };
+
+  let status = 0;
+
+  process.once("SIGINT", onSigint);
+  process.once("SIGTERM", onSigterm);
+
+  try {
+    await writeDeck(dest, { date, event, name, title });
+
+    if (interrupted === 0) {
+      status = await install(controller.signal);
+    }
+  } catch (error) {
+    await undoScaffold(dest, lockfilePath, originalLockfile);
+
+    if (interrupted !== 0) {
+      return interrupted;
+    }
+
+    throw error;
+  } finally {
+    process.off("SIGINT", onSigint);
+    process.off("SIGTERM", onSigterm);
+  }
+
+  if (interrupted !== 0) {
+    await undoScaffold(dest, lockfilePath, originalLockfile);
+
+    return interrupted;
+  }
 
   if (status !== 0) {
-    console.error("pnpm install に失敗した。直してから手で実行する");
+    await undoScaffold(dest, lockfilePath, originalLockfile);
+    console.error("pnpm install に失敗した。生成したディレクトリを消した");
+
+    return status;
+  }
+
+  return 0;
+};
+
+const main = async () => {
+  const { date, event, name, title } = await scaffold();
+
+  const status = await createDeck({
+    date,
+    event,
+    install: installDependencies,
+    name,
+    title,
+  });
+
+  if (status !== 0) {
     process.exit(status);
   }
 
@@ -220,13 +343,20 @@ slides/${name} を作った。
 `);
 };
 
-try {
-  await main();
-} catch (error) {
-  if (error instanceof Error && error.name === "ExitPromptError") {
-    console.error("中止した");
-    process.exit(1);
-  }
+const entryUrl =
+  process.argv[1] === undefined
+    ? undefined
+    : pathToFileURL(process.argv[1]).href;
 
-  throw error;
+if (import.meta.url === entryUrl) {
+  try {
+    await main();
+  } catch (error) {
+    if (error instanceof Error && error.name === "ExitPromptError") {
+      console.error("中止した");
+      process.exit(1);
+    }
+
+    throw error;
+  }
 }
