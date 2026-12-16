@@ -27,6 +27,7 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm run check
       - run: pnpm run typecheck
+      - run: pnpm run test
       - run: pnpm run knip
 
   build:
@@ -100,10 +101,13 @@ jobs:
       # AGENTS.md の「最終確認は `pnpm pdf`」を CI でも回す（build は Vite まで）。
       - run: pnpm run pdf
       # 見た目の確認用に PDF を残す。生成が失敗した時点でジョブは落ちるので条件は付けない。
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: deck-pdfs
-          path: packages/*/dist/*.pdf
+          path: |
+            packages/*/dist/*.pdf
+            slides/*/dist/*.pdf
           retention-days: 7
           # 既定の warn では PDF が 0 件でも緑になる（fail-open の再発）ので落とす。
           if-no-files-found: error
@@ -124,7 +128,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:e2e
       # 失敗したときのレポート（トレースを開ける）を残す。成功時は要らない。
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ failure() }}
         with:
           name: playwright-report
@@ -149,7 +154,8 @@ jobs:
         run: |
           set -euo pipefail
           locked=$(jq -r '.skills | keys[]' skills-lock.json | sort)
-          installed=$(find .agents/skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
+          installed=$(find .agents/skills -mindepth 1 -maxdepth 1 -type d \
+            -exec basename {} \; | sort)
           extra=$(comm -13 <(echo "$locked") <(echo "$installed"))
           if [ -n "$extra" ]; then
             echo "::error::lock に無いスキル: $extra"

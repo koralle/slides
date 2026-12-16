@@ -4,10 +4,10 @@
 
 ## 使い方
 
-デッキのパッケージ（`packages/*`）に `preview/` を置く。ルートからは `pnpm preview`、単体は `pnpm --filter <deck> preview`。
+デッキのパッケージ（`slides/*`）に `preview/` を置く。ルートからは `pnpm preview`、単体は `pnpm --filter <deck> preview`。
 
 ```text
-packages/<deck>/
+slides/<deck>/
 ├── preview/
 │   ├── index.html   # #root と <script type="module" src="/main.tsx">
 │   └── main.tsx     # deck と slides を DeckViewer に渡すだけ
@@ -34,7 +34,7 @@ createRoot(container).render(<DeckViewer deck={deck} slides={slides} />);
 ```
 
 ```json
-// packages/<deck>/package.json
+// slides/<deck>/package.json
 {
   "scripts": {
     "preview": "vp dev"
@@ -48,7 +48,7 @@ createRoot(container).render(<DeckViewer deck={deck} slides={slides} />);
 ```
 
 ```ts
-// packages/<deck>/vite.config.ts
+// slides/<deck>/vite.config.ts
 import { deckPreviewConfig } from "@slides/preview/vite";
 
 // root はこのパッケージの preview/ に固定される（cwd に依存しない）。

@@ -38,7 +38,7 @@ JSX で書いたスライドを PDF にする。中で [takumi-pdf](https://taku
 
 1. `layouts/<name>.tsx` にコンポーネントと `*LayoutProps` を書く（見出し+本文の形なら `ContentLayout` に中身を渡す。同じ高さの列を作るなら `even-grid.ts` の `evenGrid`）
 2. `layouts/index.ts` に 1 行足す
-3. `packages/sample/src/slides.tsx` に 1 ページの見本を足す（`pnpm preview` と `pnpm pdf` で同じものが確認できる）
+3. `slides/sample/src/slides.tsx` に 1 ページの見本を足す（`pnpm preview` と `pnpm pdf` で同じものが確認できる）
 
 `repeat(3, 1fr)` や `minmax(0, 1fr)` は takumi でも効く（実測）。
 
@@ -47,7 +47,7 @@ Emotion などの実行時のクラスで塗る UI ライブラリは使わな�
 
 ## 使い方
 
-デッキのパッケージ（`packages/*`）で、スライドを `Slide` で並べて `renderDeck` に渡す。
+デッキのパッケージ（`slides/*`）で、スライドを `Slide` で並べて `renderDeck` に渡す。
 
 ```tsx
 // src/slides.tsx

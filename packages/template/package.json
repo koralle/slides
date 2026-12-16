@@ -1,0 +1,7 @@
+{
+  "name": "@slides/template",
+  "version": "0.0.0",
+  "private": true,
+  "description": "新しいスライドの雛形。`pnpm new` が slides/<name> に複製する",
+  "type": "module"
+}
