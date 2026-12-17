@@ -21,6 +21,10 @@ updates:
     # 公開直後の版を掴まない。pnpm 側の minimumReleaseAge と揃える。
     cooldown:
       default-days: 7
+    # tsrs は vite-plus が `=7.1.0-rc.5` のように完全固定している。単独で上げると
+    # ロックファイルに 2 版入り、Zed が起動する版と型検査の版が別れる。
+    ignore:
+      - dependency-name: "tsrs"
 
   # ワークフローはフル SHA で pin しているので、更新は Dependabot にしかできない。
   - package-ecosystem: "github-actions"
