@@ -97,7 +97,7 @@ Ultracite が同梱する他のプリセットは、このリポジトリでは�
 | プリセット | 入れない理由 |
 | --- | --- |
 | `gdp` | `@gdp-ts/core` を使うコードベースが前提 |
-| `next` / `astro` / `remix` / `svelte` / `vue` / `angular` / `solid` / `qwik` / `nestjs` / `react-native` / `cypress` / `jest` / `storybook` / `tanstack` / `drizzle` / `shadcn` | そのフレームワーク・道具を使っていない（`tanstack` は TanStack のライブラリ無し） |
+| `next` / `astro` / `remix` / `svelte` / `vue` / `angular` / `solid` / `qwik` / `nestjs` / `react-native` / `cypress` / `jest` / `storybook` / `tanstack` / `drizzle` / `shadcn` | そのフレームワーク・道具を使っていない（`tanstack` は TanStack Query / Router / Start 向けで、Hotkeys は対象外） |
 
 ## Oxfmt
 

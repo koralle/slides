@@ -57,6 +57,7 @@ export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
 
   useKeyboardShortcuts({
     go,
+    gridRef,
     inGrid: mode === "grid",
     step,
     toggleFullscreen,

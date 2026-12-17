@@ -1,59 +1,7 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
+import type { RefObject } from "react";
 
 import type { Mode } from "./use-slide-navigation";
-
-const GG_TIMEOUT_MS = 1000;
-
-/**
- * 一覧では矢印キーと Home/End を `GridList`（React Aria）が持つので、ここは
- * スライド表示だけで使う（`Enter` は一覧ではフォーカス中の項目を開く）。
- */
-const STEP_BY_KEY = new Map([
-  [" ", 1],
-  ["Enter", 1],
-  ["ArrowLeft", -1],
-  ["ArrowRight", 1],
-  ["H", -1],
-  ["L", 1],
-  ["h", -1],
-  ["l", 1],
-  ["ArrowDown", 1],
-  ["ArrowUp", -1],
-  ["J", 1],
-  ["K", -1],
-  ["PageDown", 1],
-  ["PageUp", -1],
-  ["Backspace", -1],
-  ["Delete", -1],
-  ["j", 1],
-  ["k", -1],
-]);
-
-/**
- * 入力欄と選択肢（select・checkbox・radio など、`:read-write` に一致しない
- * フォーム部品も含む）はすべてのキーを、ボタンとリンクは Space/Enter を自分の
- * ものにする。ボタンにフォーカスが残っていても `O` や `j` は効かせる。
- */
-const isControlKey = (event: KeyboardEvent) => {
-  const { target } = event;
-
-  if (!(target instanceof Element)) {
-    return false;
-  }
-
-  if (target.closest(":read-write, input, select, textarea") !== null) {
-    return true;
-  }
-
-  return (
-    target.closest("button, a[href]") !== null &&
-    (event.key === " " || event.key === "Enter")
-  );
-};
-
-/** 一覧で `GridList` が持つキー。矢印と同じくフォーカスだけを動かし、選択は動かさない。 */
-const isGridKey = (inGrid: boolean, key: string) =>
-  inGrid && (key === "Home" || key === "End");
 
 const focusedItemKey = () => {
   const active = document.activeElement;
@@ -64,17 +12,21 @@ const focusedItemKey = () => {
 
 export interface KeyboardShortcutsOptions {
   total: number;
-  /** 一覧の矢印キーは GridList が持つので、ここでは扱わない。 */
+  /** 一覧の矢印・Home/End・Space は GridList が持つので、スライド送りはスライド表示だけで使う。 */
   inGrid: boolean;
   go: (next: number, nextMode?: Mode) => void;
   step: (delta: number) => void;
   toggleMode: () => void;
   toggleFullscreen: () => void;
+  /** 一覧の Enter を GridList の中だけに限定する。 */
+  gridRef: RefObject<HTMLDivElement | null>;
 }
 
 /**
- * `useEffectEvent` で中身を持つので、リスナーの張り直しはマウント時の 1 回だけ。
- * `defaultPrevented` は GridList などが既に扱ったキーで、重ねて動かさない。
+ * キー割り当ては TanStack Hotkeys に任せる。入力欄・ボタン・選択肢が自分で使う
+ * キー（`ignoreInputs: 'auto'`）、`GridList` などが `preventDefault()` したキー
+ * （`ignoreDefaultPrevented`）、IME やキーボード配列の違いはライブラリが面倒を見る。
+ * `gg` はデフォルトの 1 秒以内に 2 回押すシーケンス。
  */
 export const useKeyboardShortcuts = ({
   total,
@@ -83,107 +35,103 @@ export const useKeyboardShortcuts = ({
   step,
   toggleMode,
   toggleFullscreen,
+  gridRef,
 }: KeyboardShortcutsOptions) => {
-  /**
-   * タイマーではなく時刻を持つので、後片付けの effect が要らない。2 文字目が
-   * 来たときに GG_TIMEOUT_MS 以内かで判定する。
-   */
-  const pendingGAt = useRef(0);
+  const slideOnly = { enabled: !inGrid };
 
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.defaultPrevented ||
-      isControlKey(event)
-    ) {
-      return;
-    }
-
-    const { key } = event;
-
-    // `gg` で先頭へ。Shift+g (`G`) は別のキーなのでここには来ない。
-    if (key === "g") {
-      const now = Date.now();
-
-      if (now - pendingGAt.current < GG_TIMEOUT_MS) {
-        go(0);
-        pendingGAt.current = 0;
-      } else {
-        pendingGAt.current = now;
-      }
-
-      event.preventDefault();
-
-      return;
-    }
-
-    pendingGAt.current = 0;
-
-    // 一覧ではここで降りる（矢印と同じ扱いにする）。
-    if (isGridKey(inGrid, key)) {
-      return;
-    }
-
-    const move = inGrid ? undefined : STEP_BY_KEY.get(key);
-
-    if (move === undefined) {
-      switch (key) {
-        case "Home": {
+  useHotkeys(
+    [
+      // 大文字は `Shift+` を付ける（ライブラリは文字そのものを大文字小文字を区別せずに
+      // そろえるが、修飾キーは完全一致で見る）。
+      {
+        hotkey: ["G", "G"],
+        callback: () => {
           go(0);
-          break;
-        }
-
-        case "End":
-        case "G": {
+        },
+      },
+      {
+        hotkey: "Shift+G",
+        callback: () => {
           go(total - 1);
-          break;
-        }
-
-        case "Enter": {
-          // GridList は Enter を onAction に回さないので、フォーカス中の項目を開く。
+        },
+      },
+      {
+        hotkey: { default: "O", alternates: ["Shift+O"] },
+        callback: toggleMode,
+      },
+      {
+        hotkey: { default: "F", alternates: ["Shift+F"] },
+        callback: toggleFullscreen,
+      },
+      {
+        hotkey: {
+          default: "Space",
+          alternates: [
+            "Enter",
+            "ArrowRight",
+            "ArrowDown",
+            "PageDown",
+            "L",
+            "Shift+L",
+            "J",
+            "Shift+J",
+          ],
+        },
+        callback: () => {
+          step(1);
+        },
+        options: slideOnly,
+      },
+      {
+        hotkey: {
+          default: "ArrowLeft",
+          alternates: [
+            "ArrowUp",
+            "PageUp",
+            "Backspace",
+            "Delete",
+            "H",
+            "Shift+H",
+            "K",
+            "Shift+K",
+          ],
+        },
+        callback: () => {
+          step(-1);
+        },
+        options: slideOnly,
+      },
+      {
+        hotkey: "Home",
+        callback: () => {
+          go(0);
+        },
+        options: slideOnly,
+      },
+      {
+        hotkey: "End",
+        callback: () => {
+          go(total - 1);
+        },
+        options: slideOnly,
+      },
+      {
+        // `GridList` は `role="grid"` を持つので、ドキュメント全体に張ると
+        // `ignoreInputs: 'auto'` が Enter を GridList のものとして手放してしまう。
+        // 一覧そのものを target にすると GridList の中だけ効き、フォーカスが
+        // ツールバーのボタンにあるときはボタンの Enter を邪魔しない。
+        // GridList は Enter を onAction に回さないので、フォーカス中の data-key を読んで開く。
+        hotkey: "Enter",
+        callback: () => {
           const focused = focusedItemKey();
 
           if (focused !== undefined) {
             go(focused, "slide");
           }
-
-          break;
-        }
-
-        case "o":
-        case "O": {
-          toggleMode();
-          break;
-        }
-
-        case "f":
-        case "F": {
-          toggleFullscreen();
-          break;
-        }
-
-        default: {
-          return;
-        }
-      }
-    } else {
-      step(move);
-    }
-
-    event.preventDefault();
-  });
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      onKeyDown(event);
-    };
-
-    window.addEventListener("keydown", listener);
-
-    return () => {
-      window.removeEventListener("keydown", listener);
-    };
-  }, []);
+        },
+        options: { enabled: inGrid, target: gridRef },
+      },
+    ],
+    { ignoreDefaultPrevented: true }
+  );
 };
