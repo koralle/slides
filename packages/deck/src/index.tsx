@@ -34,6 +34,10 @@ export { Code } from "./components/code";
 
 export type { CodeProps } from "./components/code";
 
+export { List } from "./components/list";
+
+export type { ListProps } from "./components/list";
+
 export { Slide } from "./components/slide";
 
 export type { SlideProps } from "./components/slide";
