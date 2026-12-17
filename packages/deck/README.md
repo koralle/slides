@@ -140,6 +140,7 @@ await writeFile(out, pdf);
 | `Slide` | 1ページ分の枠。1要素 = 1ページ。`align`（`center` / `start`）と `padding`（`md` = 48px / `none`）だけを持つ。`header` / `footer` はページの余白へ重ねる |
 | `DeckFooter` | フッターの帯。`left` / `center` / `right` に内容を流せる（`event` / `date` は左端の既定、`right` の既定はページ番号）。左右の余白は `Slide` の `md` と同じ 48px |
 | `DeckHeader` | ヘッダーの帯。`title` を左端に出す。左右の余白は `Slide` の `md` と同じ 48px |
+| `List` | 箇条書きの `ul`。中に素の `<li>` を書く（行間は `gap`、マーカーは `disc`）。`ListLayout` もこれを使う |
 | `Code` | コード片。等幅 + 薄い背景の枠。`title`（見出し）/ `lang`（着色）/ `size`（`md` = 18px / `sm` = 16px）を取る |
 | `TitleLayout` | 表紙用レイアウト。`title`（必須）/ `subtitle`/ `meta`（日付など）。`Slide` の中に置き、縦位置は `Slide` の `align` に任せる |
 | `CenterLayout` | テキスト中央配置レイアウト。`children` を横中央に置く（既定 36px）。縦中央は `Slide` の既定 `align` |
@@ -193,7 +194,7 @@ PDF を作るのは `deck-pdf`（このパッケージの `bin/pdf.mjs`）。デ
 | --- | --- | --- |
 | 下の行ほど PDF だけ上にずれる | 既定の `line-height` が kiso.css の 1.5 と takumi の `normal` で違う | `Slide` が `lineHeight: 1.5` を明示する |
 | カードの上罫線が PDF だけ黒い / プレビューだけ消える | Panda は `border-top: 3px solid` と `border-color` を別クラスに吐く。shorthand が後ろに来ると色が `currentColor` に戻る | 罫線は**物理ロングハンド**（`borderTopWidth` / `borderTopStyle` / `borderTopColor`）で書く |
-| 箇条書きの丸がプレビューだけ消える | kiso.css が `list-style-type: ""` でマーカーを消す | 部品側で明示する（`ListLayout` は `disc`） |
+| 箇条書きの丸がプレビューだけ消える | kiso.css が `list-style-type: ""` でマーカーを消す | 部品側で明示する（`List` は `disc`） |
 | 素の `<p>` / `<ul>` の余白が PDF だけ広い | kiso.css は `margin-block` を潰すが takumi の UA は残す | `panda.config.ts` の `globalCss` が kiso と同じだけ潰す（両レンダラ共通） |
 | フッターのページ番号がプレビューだけ空 | `PageNumber` / `TotalPages` は takumi でしか値を出さない | `SlidePageContext`（`DeckFooter`）にプレビューが位置を流す |
 | スライドごとのヘッダー / フッターが全ページに出る | takumi では `position: fixed` が全ページ共通で描かれ、全スライドの帯が各ページに重なる。`absolute` も通常フロー扱いになりページ数がずれる | `Slide` が本文・ヘッダー・フッターを同じグリッドセルに重ね、上下へ寄せる（`Slide` の `headerSlot` / `footerSlot` を動かさない） |

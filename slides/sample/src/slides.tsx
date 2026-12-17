@@ -6,6 +6,7 @@ import {
   DeckFooter,
   DeckHeader,
   ImageRightLayout,
+  List,
   ListLayout,
   QuoteLayout,
   SectionLayout,
@@ -16,7 +17,6 @@ import {
   TwoColumnLayout,
 } from "@slides/deck";
 import type { SlideProps } from "@slides/deck";
-import type { ReactNode } from "react";
 
 import { css } from "../styled-system/css";
 import { deck } from "./index";
@@ -27,20 +27,6 @@ const Frame = (props: SlideProps) => (
     header={<DeckHeader title={deck.title} />}
     {...props}
   />
-);
-
-// マーカーは kiso.css（プレビュー）と `globalCss`（PDF）が消すので、明示する。
-// `@slides/deck` と同じトークンで書ける（このパッケージも同じ Panda 設定を使う）。
-const list = css({
-  gap: "slideItem",
-  listStyleType: "disc",
-  margin: 0,
-  paddingInlineStart: "slideColumn",
-  textStyle: "slideList",
-});
-
-const List = ({ children }: { children: ReactNode }) => (
-  <ul className={list}>{children}</ul>
 );
 
 // このデッキも `panda.config.ts`（= `@slides/theme` の設定）から `css()` を生成して
