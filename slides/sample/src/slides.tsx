@@ -12,6 +12,7 @@ import {
   SectionLayout,
   Slide,
   StatsLayout,
+  Table,
   TableLayout,
   TitleLayout,
   TwoColumnLayout,
@@ -230,6 +231,34 @@ export const slides = [
         ["@slides/deck", "Slide / 色 / 寸法 / 型", "スライドを書く"],
         ["@slides/deck/pdf", "renderDeck", "PDF を作る"],
       ]}
+    />
+  </Frame>,
+
+  <Frame key="table-standalone">
+    {/* `Table` はレイアウトを使わず、他のレイアウトの中に直接置ける。 */}
+    <TwoColumnLayout
+      heading="Table（単体）"
+      left={
+        <>
+          <p className={muted}>
+            レイアウトを使わずに置く。列数は見出しの数で決まる。
+          </p>
+          <Table
+            headers={["置き場所", "列数"]}
+            rows={[
+              ["TwoColumnLayout の中", "2"],
+              ["1 ページ丸ごと", "3〜4"],
+            ]}
+          />
+        </>
+      }
+      ratio="left"
+      right={
+        <List>
+          <li>見出しを省けば、そのまま内容になる</li>
+          <li>表の見た目は Table が持つ</li>
+        </List>
+      }
     />
   </Frame>,
 

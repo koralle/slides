@@ -1,4 +1,4 @@
-import { cva } from "../../../styled-system/css";
+import { cva } from "../../styled-system/css";
 
 /**
  * 等幅のグリッド。カード・数値の列・表で共有する。`gaps: "none"` は表の行の下線を

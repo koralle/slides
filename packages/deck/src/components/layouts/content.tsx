@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { css } from "../../../styled-system/css";
 
@@ -32,3 +32,17 @@ export const ContentLayout = ({ heading, children }: ContentLayoutProps) => (
     <div className={contentBody}>{children}</div>
   </div>
 );
+
+/**
+ * 見出しがあれば `ContentLayout` で包み、無ければ中身をそのまま返す。レイアウトは
+ * どれもこの形なので、`heading` を省いたときの扱いはここだけが持つ。
+ *
+ * `body` を `ReactNode` ではなく `ReactElement` で受けるのは、`ReactNode` が
+ * `Promise` を含み、`promise-function-async` がレイアウト側まで巻き込んで落ちるため。
+ */
+export const withHeading = (heading: ReactNode, body: ReactElement) =>
+  heading === undefined ? (
+    body
+  ) : (
+    <ContentLayout heading={heading}>{body}</ContentLayout>
+  );

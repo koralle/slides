@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import { css } from "../../../styled-system/css";
-import { ContentLayout } from "./content";
-import { evenGrid } from "./even-grid";
+import { evenGrid } from "../even-grid";
+import { withHeading } from "./content";
 
 export interface StatsLayoutProps {
   heading?: ReactNode;
@@ -40,9 +40,5 @@ export const StatsLayout = ({
     </div>
   );
 
-  return heading === undefined ? (
-    grid
-  ) : (
-    <ContentLayout heading={heading}>{grid}</ContentLayout>
-  );
+  return withHeading(heading, grid);
 };

@@ -42,6 +42,10 @@ export { Slide } from "./components/slide";
 
 export type { SlideProps } from "./components/slide";
 
+export { Table } from "./components/table";
+
+export type { TableProps } from "./components/table";
+
 export { DeckFooter, SlidePageContext } from "./components/footer";
 
 export type { DeckFooterProps } from "./components/footer";
