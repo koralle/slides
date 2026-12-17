@@ -29,7 +29,7 @@ catalogs:
   lint:
     # Ultracite 8.3.2 の landmines プリセットは 0.1.x の plugin 構成を前提にしている
     # （0.4.0 は ./structure 等の subpath を廃止）。Ultracite が対応したら上げる。
-    "@interfere/landmines": 0.1.1
+    "@interfere/landmines": 0.4.0
     oxfmt: 0.83.0
     oxlint: 1.98.0
     oxlint-plugin-react-doctor: 0.9.23
