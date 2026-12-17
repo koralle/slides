@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { List } from "../list";
-import { ContentLayout } from "./content";
+import { withHeading } from "./content";
 
 export interface ListLayoutProps {
   heading?: ReactNode;
@@ -22,9 +22,5 @@ export const ListLayout = ({ heading, items }: ListLayoutProps) => {
     </List>
   );
 
-  return heading === undefined ? (
-    bullets
-  ) : (
-    <ContentLayout heading={heading}>{bullets}</ContentLayout>
-  );
+  return withHeading(heading, bullets);
 };

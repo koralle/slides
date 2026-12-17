@@ -36,7 +36,7 @@ JSX で書いたスライドを PDF にする。中で [takumi-pdf](https://taku
 
 `src/components/layouts/` に 1 レイアウト 1 ファイルで置き、`index.ts` が束ねる。 `src/index.tsx` はそれを丸ごと再輸出する。足すときは:
 
-1. `layouts/<name>.tsx` にコンポーネントと `*LayoutProps` を書く（見出し+本文の形なら `ContentLayout` に中身を渡す。同じ高さの列を作るなら `even-grid.ts` の `evenGrid`）
+1. `layouts/<name>.tsx` にコンポーネントと `*LayoutProps` を書く（見出しが必須なら `ContentLayout` に中身を渡す。`heading` を省略可にするなら `layouts/content.tsx` の `withHeading`。同じ高さの列を作るなら `components/even-grid.ts` の `evenGrid`）
 2. `layouts/index.ts` に 1 行足す
 3. `slides/sample/src/slides.tsx` に 1 ページの見本を足す（`pnpm preview` と `pnpm pdf` で同じものが確認できる）
 
@@ -142,6 +142,7 @@ await writeFile(out, pdf);
 | `DeckHeader` | ヘッダーの帯。`title` を左端に出す。左右の余白は `Slide` の `md` と同じ 48px |
 | `List` | 箇条書きの `ul`。中に素の `<li>` を書く（行間は `gap`、マーカーは `disc`）。`ListLayout` もこれを使う |
 | `Code` | コード片。等幅 + 薄い背景の枠。`title`（見出し）/ `lang`（着色）/ `size`（`md` = 18px / `sm` = 16px）を取る |
+| `Table` | 表。`headers`（2〜4 列）/ `rows`（セルは JSX 可）。見出しの数で列数が決まる。`TableLayout` もこれを使う |
 | `TitleLayout` | 表紙用レイアウト。`title`（必須）/ `subtitle`/ `meta`（日付など）。`Slide` の中に置き、縦位置は `Slide` の `align` に任せる |
 | `CenterLayout` | テキスト中央配置レイアウト。`children` を横中央に置く（既定 36px）。縦中央は `Slide` の既定 `align` |
 | `ContentLayout` | 見出し+コンテンツのレイアウト。`heading`（必須、JSX 可）+ `children`。Grid（`auto 1fr`）で `Slide` の内容領域を埋める |
@@ -152,7 +153,7 @@ await writeFile(out, pdf);
 | `CardGridLayout` | 等幅のカード。`items`（`title` + `body`）/ `columns`（`two` / `three` / `four`）/ `heading`（省略可） |
 | `StatsLayout` | 数字の列。`items`（`value` + `label`）/ `columns` / `heading`（省略可） |
 | `QuoteLayout` | 引用。`quote` + `source`。左に縦線、幅は 1000px で頭打ち |
-| `TableLayout` | 表。`headers`（2〜4 列）/ `rows`（セルは JSX 可）/ `heading`（省略可）。見出しの数で列数が決まる |
+| `TableLayout` | 表だけのページ。`Table` + `heading`（省略可） |
 | `SLIDE_SIZE` | 1280x720px(16:9)。PDF では 960x540pt になる |
 | `SLIDE_THEME` | 既定の色の直値（`fg` / `muted` / `bg` / `surface` / `line` / `link`）。インライン style 用 |
 | `DEFAULT_FONT_FAMILY` | `'LINE Seed JP'` |
