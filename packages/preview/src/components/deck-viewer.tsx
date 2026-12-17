@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 // PDF と同じ書体（`packages/deck/fonts`）をブラウザにも読ませる。
@@ -47,11 +47,28 @@ const emptyState = (
 export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
   const total = slides.length;
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const previousMode = useRef<"slide" | "grid">("slide");
 
   const { index, mode, go, step, toggleMode } = useSlideNavigation(
     total,
     gridRef
   );
+
+  // 一覧の項目からスライドへ戻ると GridList の項目が消え、フォーカスが body に
+  // 落ちる。そのときだけステージへ移す（ツールバーのボタンから閉じたときは
+  // ボタンにフォーカスを残す）。初回表示でも奪わない。
+  useEffect(() => {
+    if (
+      previousMode.current === "grid" &&
+      mode === "slide" &&
+      document.activeElement === document.body
+    ) {
+      stageRef.current?.focus({ preventScroll: true });
+    }
+
+    previousMode.current = mode;
+  }, [mode]);
 
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
@@ -86,7 +103,13 @@ export const DeckViewer = ({ deck, slides }: DeckViewerProps) => {
       current === undefined ? (
         emptyState
       ) : (
-        <SlideStage index={index} slide={current} step={step} total={total} />
+        <SlideStage
+          index={index}
+          slide={current}
+          stageRef={stageRef}
+          step={step}
+          total={total}
+        />
       );
   }
 

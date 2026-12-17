@@ -36,6 +36,10 @@
  * スライドの切り替え（slide-stage.tsx の <ViewTransition>）。進むと左へ、戻ると
  * 右へ流して、どちらに動いたかを位置で示す。一覧 ⇄ スライドの切り替えには型を
  * 付けていないので、ここは効かない。
+ *
+ * 独自アニメーションは no-preference のときだけ宣言する（motion ガイドの
+ * 方式）。ただし reduce でもブラウザ既定のクロスフェードは走るので、それは
+ * 別途止める。
  */
 @keyframes preview-fade {
   from {
@@ -49,39 +53,42 @@
   }
 }
 
-::view-transition-new(.slide-from-end) {
-  --slide-offset: 60px;
-  animation:
-    var(--duration-enter) ease-out var(--duration-exit) both preview-fade,
-    var(--duration-move) ease-in-out both preview-slide;
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.slide-from-end) {
+    --slide-offset: 60px;
+    animation:
+      var(--duration-enter) ease-out var(--duration-exit) both preview-fade,
+      var(--duration-move) ease-in-out both preview-slide;
+  }
+
+  ::view-transition-old(.slide-to-start) {
+    --slide-offset: -60px;
+    animation:
+      var(--duration-exit) ease-in both preview-fade reverse,
+      var(--duration-move) ease-in-out both preview-slide reverse;
+  }
+
+  ::view-transition-new(.slide-from-start) {
+    --slide-offset: -60px;
+    animation:
+      var(--duration-enter) ease-out var(--duration-exit) both preview-fade,
+      var(--duration-move) ease-in-out both preview-slide;
+  }
+
+  ::view-transition-old(.slide-to-end) {
+    --slide-offset: 60px;
+    animation:
+      var(--duration-exit) ease-in both preview-fade reverse,
+      var(--duration-move) ease-in-out both preview-slide reverse;
+  }
 }
 
-::view-transition-old(.slide-to-start) {
-  --slide-offset: -60px;
-  animation:
-    var(--duration-exit) ease-in both preview-fade reverse,
-    var(--duration-move) ease-in-out both preview-slide reverse;
-}
-
-::view-transition-new(.slide-from-start) {
-  --slide-offset: -60px;
-  animation:
-    var(--duration-enter) ease-out var(--duration-exit) both preview-fade,
-    var(--duration-move) ease-in-out both preview-slide;
-}
-
-::view-transition-old(.slide-to-end) {
-  --slide-offset: 60px;
-  animation:
-    var(--duration-exit) ease-in both preview-fade reverse,
-    var(--duration-move) ease-in-out both preview-slide reverse;
-}
-
+/* 独自の宣言が無くても、ブラウザ既定の view-transition クロスフェード
+ * （-ua-view-transition-fade-*）は reduce でも動くので止める。 */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
-  ::view-transition-new(*),
-  ::view-transition-old(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -12,7 +12,7 @@ import {
   tickAtom,
   toggleAtom,
 } from "../atoms/timer";
-import { controlStyles } from "./control-styles";
+import { controlStyles, titleOf } from "./control-styles";
 
 const styles = {
   group: css({
@@ -51,6 +51,8 @@ export const Timer = () => {
     };
   }, [running, tick]);
 
+  const isResetDisabled = elapsed === 0 && !running;
+
   return (
     <div className={styles.group}>
       <p className={styles.clock} role="timer">
@@ -61,6 +63,7 @@ export const Timer = () => {
         aria-label={running ? "タイマーを一時停止" : "タイマーを開始"}
         className={controlStyles.button}
         onPress={toggle}
+        ref={titleOf(running ? "タイマーを一時停止" : "タイマーを開始")}
       >
         {running ? (
           <Pause aria-hidden="true" size={16} />
@@ -68,11 +71,18 @@ export const Timer = () => {
           <Play aria-hidden="true" size={16} />
         )}
       </Button>
+      {/* disabled にすると押した瞬間にフォーカスが body へ落ちるので、aria-disabled で
+          フォーカスを残す（ツールバーガイドの推奨）。押下時は何もしない。 */}
       <Button
+        aria-disabled={isResetDisabled}
         aria-label="タイマーをリセット"
         className={controlStyles.button}
-        isDisabled={elapsed === 0 && !running}
-        onPress={reset}
+        onPress={() => {
+          if (!isResetDisabled) {
+            reset();
+          }
+        }}
+        ref={titleOf("タイマーをリセット")}
       >
         <RotateCcw aria-hidden="true" size={16} />
       </Button>

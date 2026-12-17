@@ -1,11 +1,11 @@
 import { SLIDE_SIZE, SlidePageContext } from "@slides/deck";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useCallback, useRef, useState, ViewTransition } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { useCallback, useState, ViewTransition } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { Button } from "react-aria-components";
 
 import { css, cx } from "../../styled-system/css";
-import { stepAndKeepFocus } from "../hooks/use-slide-navigation";
+import { titleOf } from "./control-styles";
 
 /**
  * スライドの切り替え（{@link ViewTransition}）のクラス名。CSS 側は viewer.css。
@@ -67,18 +67,25 @@ const styles = {
     // 中央揃えは flex で取る（テキストのまま `placeItems` を使うと、匿名の
     // グリッド項目が伸びて左寄せになる）。
     display: "flex",
-    height: { base: "40px", _pointerCoarse: "44px" },
     justifyContent: "center",
+    minHeight: { base: "40px", _pointerCoarse: "44px" },
+    minWidth: { base: "40px", _pointerCoarse: "44px" },
     padding: 0,
     position: "absolute",
     top: "50%",
     transform: "translateY(-50%)",
-    width: { base: "40px", _pointerCoarse: "44px" },
-    // 無効なボタンは hover しない（ツールバーのボタンと同じ）。
-    "&:hover:not(:disabled)": { backgroundColor: "hover" },
-    "&:disabled": { cursor: "default", opacity: 0.35 },
+    // 無効なボタンは hover / press しない（ツールバーのボタンと同じ）。
+    "@media (hover: hover)": {
+      "&:hover:not(:disabled):not([aria-disabled=true])": {
+        backgroundColor: "hover",
+      },
+    },
+    "&:active:not(:disabled):not([aria-disabled=true])": { scale: "0.97" },
+    "&:disabled, &[aria-disabled=true]": { cursor: "default", opacity: 0.35 },
     "&:focus-visible": {
-      outlineColor: "accent",
+      // スライド（白）の上に載るので、アクセント色（白に対して 2.38:1）ではなく
+      // 暗い canvas（19.2:1）をリングにする。
+      outlineColor: "canvas",
       outlineOffset: "2px",
       outlineStyle: "solid",
       outlineWidth: "2px",
@@ -97,11 +104,17 @@ const styles = {
     boxShadow: "0 1px 3px rgb(0 0 0 / 45%)",
   }),
   stage: css({
+    // 外枠は color-scheme: dark。スライドは白い紙面なので、フォーム部品や
+    // スクロールバーがダークの UA 描画にならないようここで戻す。
+    colorScheme: "light",
     height: "var(--slide-height)",
     insetBlockStart: 0,
     insetInlineStart: 0,
     width: "var(--slide-width)",
     overflow: "hidden",
+    // 一覧から戻ったときにプログラム的にフォーカスする領域。操作部品ではないので
+    // フォーカスリングは出さない。
+    outline: "none",
     //
     // kiso.css の和文向けの折り返し設定はスライドには持ち込まない。PDF 側
     // (takumi-pdf) はこれらを見ないので、プレビューだけ改行位置が変わってしまう。
@@ -136,6 +149,8 @@ export interface StageFrameProps {
    * 一覧のサムネイルは外側で `inert` にしているので渡さない。
    */
   label?: string;
+  /** 一覧から戻ったときにフォーカスを移すための ref（サムネイルでは使わない）。 */
+  stageRef?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
@@ -148,6 +163,7 @@ export const StageFrame = ({
   thumb = false,
   page,
   label,
+  stageRef,
 }: StageFrameProps) => {
   // CSS 変数の契約は型付き変数で固定する（landmines は関数の明示的な返り値型を禁じている）。
   const vars: StageStyle = stageVars(scale);
@@ -161,7 +177,9 @@ export const StageFrame = ({
         aria-label={label}
         aria-roledescription={label === undefined ? undefined : "スライド"}
         className={cx(styles.stage, "slide-stage")}
+        ref={stageRef}
         role={label === undefined ? undefined : "group"}
+        tabIndex={label === undefined ? undefined : -1}
       >
         <SlidePageContext value={page ?? null}>{children}</SlidePageContext>
       </div>
@@ -175,12 +193,18 @@ export interface SlideStageProps {
   total: number;
   slide: ReactNode;
   step: (delta: number) => void;
+  /** 一覧から戻ったときにフォーカスを移すための ref（DeckViewer が持つ）。 */
+  stageRef?: Ref<HTMLDivElement> | undefined;
 }
 
-export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
+export const SlideStage = ({
+  index,
+  total,
+  slide,
+  step,
+  stageRef,
+}: SlideStageProps) => {
   const [scale, setScale] = useState(0);
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
 
   /**
    * 枠が入る倍率を測る。ref コールバックにしているのは、一覧に切り替えると
@@ -220,6 +244,7 @@ export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
           label={`${index + 1} / ${total}`}
           page={{ index: index + 1, total }}
           scale={scale}
+          stageRef={stageRef}
         >
           {slide}
         </StageFrame>
@@ -231,24 +256,28 @@ export const SlideStage = ({ index, total, slide, step }: SlideStageProps) => {
       {scale < MIN_SCALE_FOR_SIDE_BUTTONS ? null : (
         <>
           <Button
+            aria-disabled={index <= 0}
             aria-label="前へ"
             className={cx(styles.side, styles.sideStart)}
-            isDisabled={index <= 0}
             onPress={() => {
-              stepAndKeepFocus(step, -1, index, total, prevRef, nextRef);
+              if (index > 0) {
+                step(-1);
+              }
             }}
-            ref={prevRef}
+            ref={titleOf("前へ")}
           >
             <ArrowLeft aria-hidden="true" size={20} />
           </Button>
           <Button
+            aria-disabled={index >= total - 1}
             aria-label="次へ"
             className={cx(styles.side, styles.sideEnd)}
-            isDisabled={index >= total - 1}
             onPress={() => {
-              stepAndKeepFocus(step, 1, index, total, prevRef, nextRef);
+              if (index < total - 1) {
+                step(1);
+              }
             }}
-            ref={nextRef}
+            ref={titleOf("次へ")}
           >
             <ArrowRight aria-hidden="true" size={20} />
           </Button>

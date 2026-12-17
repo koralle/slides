@@ -127,7 +127,7 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 題材は `e2e/fixture/` の 20 枚。本物のデッキと同じく `deckPreviewConfig` から Vite を起動するので、配線（root・plugins・dedupe）が壊れてもここで落ちる。枚数は 20 にしてある（先頭・末尾・途中と一覧の折り返しを全部踏める）。
 
 見ているもの: 表示位置とカウンタ、キー（矢印・`hjkl`・`gg`・`Shift+G`・`Home`/`End`）、 URL のハッシュとリロード、一覧の切り替えとサムネイル選択・`Enter`、端での
-ボタンの無効化とフォーカス、一覧での矢印キーがフォーカスだけを動かすこと、
+ボタンの無効化とフォーカス、一覧から戻ったときのフォーカス、アイコンボタンの `title` と配色の宣言、一覧での矢印キーがフォーカスだけを動かすこと、
 一覧の `Shift+G` でフォーカスも末尾に付いていくこと、スライドが 720px の等倍で組まれて
 縮小されること（一覧から戻ったときの測り直しを含む）、入力欄の中でキーを横取り
 しないこと。
@@ -220,8 +220,11 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 - スライドは `role="group"` + `aria-roledescription="スライド"` + `aria-label="2 / 5"` で包む。中身を読み始めたときに何枚目か分かる
 - ページ番号（`.counter`）は `aria-live="polite"` のまま、`aria-atomic` と
   読み上げ専用の「スライド」を付けて `スライド 2 / 5` と読ませる
-- 端で「前へ / 次へ」が無効になるとブラウザはフォーカスを `body` に落とす。
-  押した結果が無効化だったときは反対側のボタンへ移す
+- 端で「前へ / 次へ」やタイマーのリセットが無効になっても、フォーカスが `body` に落ちないよう `aria-disabled` を使う（押しても何もしない）。`disabled` は
+  フォーカス順から外れるので使わない
+- 一覧の項目からスライドへ戻ってフォーカスが `body` に落ちたときは、ステージ
+  （`tabIndex={-1}`）へ移す。ツールバーのボタンから閉じたときはボタンに残す。
+  初回表示では奪わない
 - `aria-keyshortcuts` は React Aria の DOM props フィルタが落とすので、書いても
   効かない。`O` / `F` は視覚ヒント（`aria-hidden`）だけで伝える
 - 一覧のサムネイルは `inert` で包む（`aria-hidden` ではない）。スライドに
@@ -239,7 +242,7 @@ devDependencies の `react-dom` / `@types/react-dom` は E2E のフィクスチ�
 
 スライドの切り替えは React の `<ViewTransition>` で、進むと左へ、戻ると右へ流す。
 型（`forward` / `back`）は `startTransition` の中の `addTransitionType` で渡し、
-クラス名は `viewer.css` 側に置いてある。`prefers-reduced-motion: reduce` では止まる。
+クラス名は `viewer.css` 側に置いてある。アニメーションは `@media (prefers-reduced-motion: no-preference)` の中だけで宣言する（reduce では止まる）。
 
 倍率を測る `ResizeObserver` は ref コールバックで張る。一覧に切り替えると `viewport` が作り直されるので、effect で 1 度だけ observe すると外れた要素を測り続けて倍率が 0 になる。
 
