@@ -30,8 +30,8 @@ catalogs:
     # Ultracite 8.3.2 の landmines プリセットは 0.1.x の plugin 構成を前提にしている
     # （0.4.0 は ./structure 等の subpath を廃止）。Ultracite が対応したら上げる。
     "@interfere/landmines": 0.1.1
-    oxfmt: 0.82.0
-    oxlint: 1.97.0
+    oxfmt: 0.83.0
+    oxlint: 1.98.0
     oxlint-plugin-react-doctor: 0.9.23
     ultracite: 8.3.2
 
@@ -44,10 +44,10 @@ catalogs:
 
   react:
     "@tanstack/react-hotkeys": 1.0.0
-    "@types/react": 19.3.3
+    "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
     jotai: 3.1.0
-    lucide-react: 1.91.0
+    lucide-react: 1.93.0
     react: 19.3.1
     react-aria-components: 1.23.0
     react-dom: 19.3.1
@@ -67,64 +67,24 @@ catalogs:
     "@tanstack/intent": 0.5.7
     "@vitejs/plugin-react": 6.3.1
     chrome-devtools-mcp: 1.16.0
-    knip: 6.56.0
+    knip: 6.56.2
     skills: 1.11.0
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-    vite-plus: 1.10.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+    vite-plus: 1.11.0
 
   typescript:
     "@tsconfig/strictest": 2.0.9
     "@types/node": 26.6.12
+    # Rust 版 tsc / LSP。型検査は Vite+ が同梱したものを使い、こちらはエディタ
+    # （Zed の LSP と js/ts.tsdk 相当）が node_modules 経由で起動するために置く。
+    # vite-plus が `=7.1.0-rc.5` を固定しているので版を揃える。
+    tsrs: 7.1.0-rc.5
 
-# リリース直後のパッケージは pnpm の minimumReleaseAge の対象から外す
-# （CI の `pnpm install --frozen-lockfile` を供給網ポリシーで失敗させないため）。
-minimumReleaseAgeExclude:
-  - "@tanstack/hotkeys@1.0.0"
-  - "@tanstack/react-hotkeys@1.0.0"
-  - "@oxfmt/binding-android-arm-eabi@0.82.0"
-  - "@oxfmt/binding-android-arm64@0.82.0"
-  - "@oxfmt/binding-darwin-arm64@0.82.0"
-  - "@oxfmt/binding-darwin-x64@0.82.0"
-  - "@oxfmt/binding-freebsd-x64@0.82.0"
-  - "@oxfmt/binding-linux-arm-gnueabihf@0.82.0"
-  - "@oxfmt/binding-linux-arm-musleabihf@0.82.0"
-  - "@oxfmt/binding-linux-arm64-gnu@0.82.0"
-  - "@oxfmt/binding-linux-arm64-musl@0.82.0"
-  - "@oxfmt/binding-linux-ppc64-gnu@0.82.0"
-  - "@oxfmt/binding-linux-riscv64-gnu@0.82.0"
-  - "@oxfmt/binding-linux-riscv64-musl@0.82.0"
-  - "@oxfmt/binding-linux-s390x-gnu@0.82.0"
-  - "@oxfmt/binding-linux-x64-gnu@0.82.0"
-  - "@oxfmt/binding-linux-x64-musl@0.82.0"
-  - "@oxfmt/binding-openharmony-arm64@0.82.0"
-  - "@oxfmt/binding-win32-arm64-msvc@0.82.0"
-  - "@oxfmt/binding-win32-ia32-msvc@0.82.0"
-  - "@oxfmt/binding-win32-x64-msvc@0.82.0"
-  - "@oxlint/binding-android-arm-eabi@1.97.0"
-  - "@oxlint/binding-android-arm64@1.97.0"
-  - "@oxlint/binding-darwin-arm64@1.97.0"
-  - "@oxlint/binding-darwin-x64@1.97.0"
-  - "@oxlint/binding-freebsd-x64@1.97.0"
-  - "@oxlint/binding-linux-arm-gnueabihf@1.97.0"
-  - "@oxlint/binding-linux-arm-musleabihf@1.97.0"
-  - "@oxlint/binding-linux-arm64-gnu@1.97.0"
-  - "@oxlint/binding-linux-arm64-musl@1.97.0"
-  - "@oxlint/binding-linux-ppc64-gnu@1.97.0"
-  - "@oxlint/binding-linux-riscv64-gnu@1.97.0"
-  - "@oxlint/binding-linux-riscv64-musl@1.97.0"
-  - "@oxlint/binding-linux-s390x-gnu@1.97.0"
-  - "@oxlint/binding-linux-x64-gnu@1.97.0"
-  - "@oxlint/binding-linux-x64-musl@1.97.0"
-  - "@oxlint/binding-openharmony-arm64@1.97.0"
-  - "@oxlint/binding-win32-arm64-msvc@1.97.0"
-  - "@oxlint/binding-win32-ia32-msvc@1.97.0"
-  - "@oxlint/binding-win32-x64-msvc@1.97.0"
-  - "@tanstack/intent@0.5.7"
-  - knip@6.56.0
-  - lucide-react@1.91.0
-  - oxfmt@0.82.0
-  - oxlint@1.97.0
-  - skills@1.11.0
-  - vite-plus@1.10.0
+# リリース直後のパッケージは pnpm の minimumReleaseAge（既定 1440 分＝1 日）で
+# install が止まる。長く待てない版だけ `minimumReleaseAgeExclude` に足す。今は
+# ロックファイルの版がすべて公開から 1 日以上経っているので空にしてある。
+# 新しい版へ上げた直後に CI の `pnpm install --frozen-lockfile` が
+# ERR_PNPM_NO_MATURE_MATCHING_VERSION で落ちたら、その版を一時的に足す。
+
 overrides:
   vite@*: catalog:tooling

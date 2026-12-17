@@ -28,6 +28,7 @@
     "chrome-devtools-mcp": "catalog:tooling",
     "knip": "catalog:tooling",
     "skills": "catalog:tooling",
+    "tsrs": "catalog:typescript",
     "ultracite": "catalog:lint",
     "vite-plus": "catalog:tooling"
   },
