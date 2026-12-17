@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@slides/deck": "workspace:*",
+    "@tanstack/react-hotkeys": "catalog:react",
     "@vitejs/plugin-react": "catalog:tooling",
     "jotai": "catalog:react",
     "kiso.css": "catalog:css",

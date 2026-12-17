@@ -117,7 +117,7 @@ test("ボタンにフォーカスがあるときの Enter はボタンの操作�
 });
 
 test("gg で先頭、G で末尾、Home/End でも端に飛ぶ", async ({ page }) => {
-  await page.keyboard.press("G");
+  await page.keyboard.press("Shift+G");
   await expectAt(page, TOTAL);
 
   await page.keyboard.press("Home");
@@ -126,14 +126,14 @@ test("gg で先頭、G で末尾、Home/End でも端に飛ぶ", async ({ page }
   await page.keyboard.press("End");
   await expectAt(page, TOTAL);
 
-  // `g` は 1 秒以内に 2 回（`GG_TIMEOUT_MS`）。間に assertion を挟むと、遅い環境で
-  // その待ち時間が 1 秒を超えて `gg` が成立しなくなる。続けて押すこと。
+  // `g` は 1 秒以内に 2 回。間に assertion を挟むと、遅い環境でその待ち時間が
+  // 1 秒を超えて `gg` が成立しなくなる。続けて押すこと。
   await page.keyboard.press("g");
   await page.keyboard.press("g");
   await expectAt(page, 1);
 
   // 1 文字目のあとに他のキーを挟むと gg は不成立。
-  await page.keyboard.press("G");
+  await page.keyboard.press("Shift+G");
   await page.keyboard.press("g");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("g");
@@ -186,6 +186,35 @@ test("一覧では Enter でフォーカス中のスライドを開く", async (
   await expectAt(page, 12);
 });
 
+test("Shift 付きの大文字キーが効き、開き直した一覧でも Enter で開ける", async ({
+  page,
+}) => {
+  // 大文字の hjkl は Shift+G と同じく Shift 付きで届く。
+  await page.keyboard.press("Shift+L");
+  await expectAt(page, 2);
+  await page.keyboard.press("Shift+H");
+  await expectAt(page, 1);
+
+  const grid = page.getByRole("grid");
+
+  // 大文字の O で開いて、もう一度押して閉じる。
+  await page.keyboard.press("Shift+O");
+  await expect(grid).toBeVisible();
+  await page.keyboard.press("Shift+O");
+  await expect(grid).toBeHidden();
+  await expectAt(page, 1);
+
+  // 開き直すと GridList が作り直される。Enter の target が張り直るか。
+  await page.keyboard.press("Shift+O");
+  await expect(grid).toBeVisible();
+  await page.keyboard.press("Shift+G");
+  await expect(page.locator(`[data-key="${TOTAL - 1}"]`)).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(grid).toBeHidden();
+  await expectAt(page, TOTAL);
+});
+
 test("一覧の矢印キーはフォーカスだけを動かし、スライドは動かさない", async ({
   page,
 }) => {
@@ -209,7 +238,7 @@ test("一覧では G で末尾に飛び、フォーカスも付いていく", as
   await page.keyboard.press("O");
   await expect(page.getByRole("grid")).toBeVisible();
 
-  await page.keyboard.press("G");
+  await page.keyboard.press("Shift+G");
 
   await expect(page.locator(`[data-key="${TOTAL - 1}"]`)).toBeFocused();
   await expectCounter(page, TOTAL);

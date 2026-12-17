@@ -43,6 +43,7 @@ catalogs:
     shiki: 4.6.1
 
   react:
+    "@tanstack/react-hotkeys": 1.0.0
     "@types/react": 19.3.3
     "@types/react-dom": 19.3.0
     jotai: 3.1.0
@@ -78,6 +79,8 @@ catalogs:
 # リリース直後のパッケージは pnpm の minimumReleaseAge の対象から外す
 # （CI の `pnpm install --frozen-lockfile` を供給網ポリシーで失敗させないため）。
 minimumReleaseAgeExclude:
+  - "@tanstack/hotkeys@1.0.0"
+  - "@tanstack/react-hotkeys@1.0.0"
   - "@oxfmt/binding-android-arm-eabi@0.82.0"
   - "@oxfmt/binding-android-arm64@0.82.0"
   - "@oxfmt/binding-darwin-arm64@0.82.0"

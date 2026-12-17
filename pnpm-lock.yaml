@@ -226,6 +226,9 @@ catalogs:
       specifier: 0.22.2
       version: 0.22.2
   react:
+    '@tanstack/react-hotkeys':
+      specifier: 1.0.0
+      version: 1.0.0
     '@types/react':
       specifier: 19.3.3
       version: 19.3.3
@@ -393,6 +396,9 @@ importers:
       '@slides/deck':
         specifier: workspace:*
         version: link:../deck
+      '@tanstack/react-hotkeys':
+        specifier: catalog:react
+        version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: catalog:tooling
         version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1906,10 +1912,21 @@ packages:
       react:
         optional: true
 
+  '@tanstack/hotkeys@1.0.0':
+    resolution: {integrity: sha512-EiIszTYLfrJOTLAE0TbN/W3a+1nnB/va8HaobUQbNYZy9oxh/cJ7lzC8JT98QPJFzoskWLpNOIjTb3pJvYGCrw==}
+    engines: {node: '>=20'}
+
   '@tanstack/intent@0.5.7':
     resolution: {integrity: sha512-d20Ra+ejIe7VH4hYmxtPKpsODHVi96102spYwf87zVA5VxfVj9tFMik4EN6e5IJQNaQyLHRo+LBNxQa4BYt2Mw==}
     engines: {node: '>=20.12.0'}
     hasBin: true
+
+  '@tanstack/react-hotkeys@1.0.0':
+    resolution: {integrity: sha512-/CCHaKmTHixY6owOHiFaI3spIGTATKW9eCbCdWu6C6CY/DzHPLYNLt2UWnIO7fPLR1ySOLHCw1GAcBLmxPTPYQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -4693,7 +4710,15 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
+  '@tanstack/hotkeys@1.0.0': {}
+
   '@tanstack/intent@0.5.7': {}
+
+  '@tanstack/react-hotkeys@1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/hotkeys': 1.0.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@testing-library/dom@10.4.2':
     dependencies:

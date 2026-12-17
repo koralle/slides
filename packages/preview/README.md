@@ -76,12 +76,12 @@ export default deckPreviewConfig(import.meta.dirname);
 一覧では `GridList`（React Aria）がキーボードを受け持つ。矢印キーで 2 次元に動き、 `Home` / `End` と数字キー（先頭一致の項目へ）も使える。`Space` / クリックで
 そのスライドを開く。`hjkl` が効くのはスライド表示だけ。
 
-`Enter` はスライド表示では次のスライド、一覧ではフォーカス中のスライドを開く（一覧の `Enter` は `useKeyboardShortcuts` が `focusedItemKey()` で拾う）。`Backspace` / `Delete` はスライド表示だけで効く。
+`Enter` はスライド表示では次のスライド、一覧ではフォーカス中のスライドを開く（一覧の `Enter` は `GridList` を `target` にしたホットキーがフォーカス中の項目の `data-key` を読んで開く）。`Backspace` / `Delete` はスライド表示だけで効く。
 
-`gg` は 1 秒以内に 2 回押す。他のキーを押すと 1 文字目は取り消される。一覧の切り替えは `O`（`G` を最後のスライドに使うため、`G` から移した）。
+`gg` は 1 秒以内に 2 回押す（TanStack Hotkeys のシーケンスのデフォルト）。他のキーを押すと 1 文字目は取り消される（修飾キー単独は除く）。一覧の切り替えは `O`（`G` を最後のスライドに使うため、`G` から移した）。`G` は `Shift+G` で、`Shift` なしの `g` は `gg` に使う。
 
 ボタンにフォーカスがあるときの `Space` / `Enter` はボタンの操作になる（スライドは
-動かない）。入力欄の中ではキーを横取りしない（`Backspace` で文字を消せる）。
+動かない）。入力欄・選択肢の中では、その部品が自分で使うキーを横取りしない（`Backspace` で文字を消せる）。これは TanStack Hotkeys の `ignoreInputs: 'auto'` に任せている。
 
 マウスなら、スライドの左右に重ねた円い前後ボタンでも動かせる（カルーセル風）。
 キーボードと読み上げにはツールバーの `前のスライド` / `次のスライド` があるので、
@@ -107,7 +107,7 @@ export default deckPreviewConfig(import.meta.dirname);
 | `src/components/slide-grid.tsx` | 一覧（`GridList`） |
 | `src/components/control-styles.ts` | ツールバーとタイマーで共有するボタンの見た目（Panda の `css()`） |
 | `src/hooks/use-slide-navigation.ts` | 表示位置と一覧かどうか、URL のミラー、切り替え（`go` / `step`） |
-| `src/hooks/use-keyboard-shortcuts.ts` | キーボード操作（矢印・`hjkl`・`gg`・`O`・`F`） |
+| `src/hooks/use-keyboard-shortcuts.ts` | TanStack Hotkeys の登録（矢印・`hjkl`・`gg`・`Shift+G`・`O`・`F`・一覧の `Enter`） |
 | `src/hooks/use-fullscreen.ts` | 全画面の状態と `fullscreenchange` の購読 |
 | `src/atoms/timer.ts` | タイマーの状態と遷移（jotai）。経過時間は開始時刻との差で出すのでずれない。`mm:ss` の整形も |
 | `src/components/viewer.css` | Panda で書けないものだけ（リセット・`body`・`::view-transition-*`） |
@@ -126,9 +126,9 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 
 題材は `e2e/fixture/` の 20 枚。本物のデッキと同じく `deckPreviewConfig` から Vite を起動するので、配線（root・plugins・dedupe）が壊れてもここで落ちる。枚数は 20 にしてある（先頭・末尾・途中と一覧の折り返しを全部踏める）。
 
-見ているもの: 表示位置とカウンタ、キー（矢印・`hjkl`・`gg`・`G`・`Home`/`End`）、 URL のハッシュとリロード、一覧の切り替えとサムネイル選択・`Enter`、端での
+見ているもの: 表示位置とカウンタ、キー（矢印・`hjkl`・`gg`・`Shift+G`・`Home`/`End`）、 URL のハッシュとリロード、一覧の切り替えとサムネイル選択・`Enter`、端での
 ボタンの無効化とフォーカス、一覧での矢印キーがフォーカスだけを動かすこと、
-一覧の `G` でフォーカスも末尾に付いていくこと、スライドが 720px の等倍で組まれて
+一覧の `Shift+G` でフォーカスも末尾に付いていくこと、スライドが 720px の等倍で組まれて
 縮小されること（一覧から戻ったときの測り直しを含む）、入力欄の中でキーを横取り
 しないこと。
 
@@ -162,10 +162,9 @@ pnpm --filter @slides/preview test:e2e        # このパッケージだけ
 - `Toolbar` は使っていない。矢印キーでフォーカスを動かすので、スライド送りの
   ショートカットと取り合いになる
 - `onAction` はクリックでも Enter でも来なかったので、開く操作は `onSelectionChange`（クリック・`Space`・選択の解除）と、Enter の自前処理で拾う
-- 一覧を開いたときのフォーカスは `autoFocus`。`gg` / `G` で選択が飛んだときは `go()` の中で合わせる（矢印キーはフォーカスだけを動かし、選択は動かさない）
-- キーのハンドラは `event.defaultPrevented` を見て降りる。加えて、一覧では `Home` / `End` を `isGridKey` で明示的に手放している。`defaultPrevented` だけでは
-  降りきらず、スライド（選択）まで動いて矢印キーと振る舞いが食い違っていた
-- 一覧の `Enter` は `GridList` が `onAction` に回さないので、`useKeyboardShortcuts` がフォーカス中の項目の `data-key` を読んで開く
+- 一覧を開いたときのフォーカスは `autoFocus`。`gg` / `Shift+G` で選択が飛んだときは `go()` の中で合わせる（矢印キーはフォーカスだけを動かし、選択は動かさない）
+- キーは TanStack Hotkeys が持つ。スライド表示だけのキーは `enabled: !inGrid` で一覧では止め、一覧の矢印・`Home`/`End`・`Space` は `GridList` に任せる。`ignoreDefaultPrevented: true` で、`GridList` などが `preventDefault()` したキーには降りる
+- 一覧の `Enter` は `GridList` が `onAction` に回さないので、ホットキーがフォーカス中の項目の `data-key` を読んで開く。`GridList` は `role="grid"` を持ち `ignoreInputs: 'auto'` では Enter が GridList のものとして手放されるため、この 1 つだけ `GridList` 自体を `target` にして効かせる
 
 アイコンは `lucide-react`。前後の矢印は `ArrowLeft` / `ArrowRight` で、ボタンは `display: flex` + `align-items` / `justify-content` で中央に置く（文字のままだと
 フォントのメトリクスでずれ、`placeItems` ではグリッド項目が伸びて左寄せになる）。
