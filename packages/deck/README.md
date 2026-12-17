@@ -27,7 +27,7 @@ JSX で書いたスライドを PDF にする。中で [takumi-pdf](https://taku
 - **文字は `textStyle` で引く**。サイズ・行高・太さ・書体の組は `@slides/theme` の `textStyles` が持つので、部品で `fontSize` と `lineHeight` を別々に書かない。`textStyle` は `@layer utilities` の最後に出るので、同じ `css()` の中でそのプロパティを上書きできない（太くしたいときは `slideBodyStrong` のように役割を足す）
 - **色は役割で引く**（`slideFg` / `slideMuted` / `surface` など）。パレット（`slideInk` など）は `@slides/theme` の内側だけで、部品からは引かない
 - `globalCss`（要素の既定）は `@layer base` に出る。**ブラウザも PDF も同じ `styles.css` を
-  読む**ので、`code` の等幅・素の `<p>` の組み方・リンクの色と下線・`ul` のマーカーの
+  読む**ので、`code` の等幅・素の `<p>` の組み方・リンクの色と下線・`ul` のマーカー・画像の幅の
   ような「要素に効く既定」はここ 1 箇所だけが持つ（プレビュー側の `fonts.css` は `@font-face` だけ）
 - **Panda は値がトークン名だけのときしか展開しない**。`padding: "slidePage"` は `var(--spacing-slide-page)` になるが、`padding: "0 slidePage"` は `padding: 0 slidePage` のまま出力されて無効になる（実測）。混在させたいときは `paddingInline: "slidePage"` のようなロングハンドにする
 - `include` は `./src/**/*.{ts,tsx}`。**`.ts` も入れておかないと、`.ts` に置いた `cva()` のクラスは生成されない**（HTML にクラス名は付くのに CSS が無く、 `display: grid` が効かず 1 列に潰れる。実測）
@@ -132,6 +132,45 @@ await writeFile(out, pdf);
 
 文法が読めないときは `forgiving: true` で着色だけ諦める。
 
+## 表を組む
+
+列を `columns`、行を `data` で渡す。**列数も幅も `columns` で決まる**ので、見出しの数に縛られない。
+
+```tsx
+<Table
+  columns={[
+    { header: "項目" },
+    { header: "値", width: 0.5 },
+    { header: "備考", width: "auto" },
+  ]}
+  data={[
+    ["ビルド", "0.3 秒", "takumi"],
+    ["プレビュー", "0.9 秒", "Vite"],
+  ]}
+/>
+```
+
+| `width` | 決まり方 |
+| --- | --- |
+| 数値 | 比（`fr`）。省略すると 1 で、全列が等幅 |
+| `"auto"` | セルの中身に合わせる（中身の幅を下限に、余りを列で等分に受け取る） |
+
+`"auto"` は 5〜6 列のように列ごとの長さが偏るときに効く。全列 `"auto"` にすると余りが等分されるので中身の差は薄まる（余りを 1 列に集めたいときは、その列だけ `width` を省いて `1fr` に）。
+
+セルの中身は既定で `data` の同じ位置が出る。列ごとに差し替えるときは `cell`（引数は `@tanstack/react-table` のセル文脈）を使う。
+
+```tsx
+columns={[
+  { header: "所要時間", cell: ({ row }) => <strong>{row.original[1]}</strong> },
+]}
+```
+
+見出しを JSX にしたいときは `header` に関数を渡す（列の `id` は位置で埋まるので書かなくてよい）。ページ全体を表にするなら `TableLayout` に `heading` を渡す。
+
+列に収まらない語（長い識別子・URL）は折り返すので、5〜6 列でも隣の列に文字が重ならない。画像も列の幅で頭打ちになる。
+
+決まっている制限が 2 つある。列より多い値を 1 行に入れると例外で止まる（黙って落とすと、抜けた値に気づくのが刷ったあとになる）。オブジェクトの配列を表にしたいときは `data` に詰め替えるか `cell` で読む。列の入れ子（グループ見出し）は組めず、見出しは常に 1 行。
+
 ## API
 
 | 名前 | 内容 |
@@ -142,7 +181,7 @@ await writeFile(out, pdf);
 | `DeckHeader` | ヘッダーの帯。`title` を左端に出す。左右の余白は `Slide` の `md` と同じ 48px |
 | `List` | 箇条書きの `ul`。中に素の `<li>` を書く（行間は `gap`、マーカーは `disc`）。`ListLayout` もこれを使う |
 | `Code` | コード片。等幅 + 薄い背景の枠。`title`（見出し）/ `lang`（着色）/ `size`（`md` = 18px / `sm` = 16px）を取る |
-| `Table` | 表。`headers`（2〜4 列）/ `rows`（セルは JSX 可）。見出しの数で列数が決まる。`TableLayout` もこれを使う |
+| `Table` | 表。`columns`（`@tanstack/react-table` の列定義 + `width`）/ `data`（行。セルは JSX 可）。**列数も幅も `columns` で決まる**。`width` は比（`fr`。省略すると等幅）か `"auto"`（セルの中身に合わせる）。列に収まらない語（長い識別子・URL）は折り返す。`cell` を省くと行の同じ位置を出す。`TableLayout` もこれを使う |
 | `TitleLayout` | 表紙用レイアウト。`title`（必須）/ `subtitle`/ `meta`（日付など）。`Slide` の中に置き、縦位置は `Slide` の `align` に任せる |
 | `CenterLayout` | テキスト中央配置レイアウト。`children` を横中央に置く（既定 36px）。縦中央は `Slide` の既定 `align` |
 | `ContentLayout` | 見出し+コンテンツのレイアウト。`heading`（必須、JSX 可）+ `children`。Grid（`auto 1fr`）で `Slide` の内容領域を埋める |

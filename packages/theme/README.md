@@ -102,7 +102,7 @@ const pdf = await renderDeck({ deck, slides, css: [ownCss] });
 - プリセットは**オブジェクトで**渡す。文字列だと Panda が設定ファイル側の `node_modules` から解決するので、使うパッケージにも `@pandacss/*` が要る
 - `globalCss` は `@layer base` に出る。ブラウザ（プレビュー）も PDF（takumi）も
   同じ `styles.css` を読むので、要素の既定（`code` の等幅、素の `<p>` の組み方、
-  リンクの色と下線、`ul` のマーカー）はここ 1 箇所だけが持つ
+  リンクの色と下線、`ul` のマーカー、画像の幅）はここ 1 箇所だけが持つ
 - **Panda は値がトークン名だけのときしか展開しない**。`padding: "slidePage"` は `var(--spacing-slide-page)` になるが、`padding: "0 slidePage"` はそのまま出力されて
   無効になる。混在させたいときは `paddingInline: "slidePage"` のようなロングハンドにする
 - **テーマの中（`textStyles` など）ではトークン名が展開されない**。`fontSize: "slideBody"` は `font-size: slideBody` という無効な CSS になるので、`token(fontSizes.slideBody)` と書く

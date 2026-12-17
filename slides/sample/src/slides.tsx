@@ -225,12 +225,16 @@ export const slides = [
 
   <Frame key="layout-table">
     <TableLayout
-      headers={["import 元", "中身", "使う場面"]}
-      heading="TableLayout"
-      rows={[
+      columns={[
+        { header: "import 元", width: 1.5 },
+        { header: "中身", width: 2 },
+        { header: "使う場面" },
+      ]}
+      data={[
         ["@slides/deck", "Slide / 色 / 寸法 / 型", "スライドを書く"],
         ["@slides/deck/pdf", "renderDeck", "PDF を作る"],
       ]}
+      heading="TableLayout"
     />
   </Frame>,
 
@@ -241,13 +245,17 @@ export const slides = [
       left={
         <>
           <p className={muted}>
-            レイアウトを使わずに置く。列数は見出しの数で決まる。
+            レイアウトを使わずに置く。列数と幅は `columns` で決め、`width` の
+            `auto` で中身に合わせる。
           </p>
           <Table
-            headers={["置き場所", "列数"]}
-            rows={[
+            columns={[
+              { header: "置き場所", width: "auto" },
+              { header: "列数", width: "auto" },
+            ]}
+            data={[
               ["TwoColumnLayout の中", "2"],
-              ["1 ページ丸ごと", "3〜4"],
+              ["1 ページ丸ごと", "5"],
             ]}
           />
         </>

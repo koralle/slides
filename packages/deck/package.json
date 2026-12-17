@@ -20,6 +20,7 @@
   "dependencies": {
     "@slides/theme": "workspace:*",
     "@takumi-rs/helpers": "catalog:pdf",
+    "@tanstack/react-table": "catalog:react",
     "react": "catalog:react",
     "shiki": "catalog:highlight",
     "takumi-pdf": "catalog:pdf",
