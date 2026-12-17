@@ -28,6 +28,15 @@ export default defineConfig({
         },
       },
       {
+        files: ["packages/deck/src/index.tsx"],
+        rules: {
+          // このファイルはデッキの公開 API をまとめて出す唯一の入口。`@tanstack/react-table`
+          // を引いたぶん、推移的に読むモジュール数が既定の 100 を超える（バレルを増やした
+          // わけではない）。入口を分割すると slides.tsx の import 元が増えるだけ。
+          "oxc/no-barrel-file": ["error", { threshold: 200 }],
+        },
+      },
+      {
         files: ["packages/preview/**"],
         rules: {
           // ResizeObserver は ref コールバックが返す cleanup で disconnect している

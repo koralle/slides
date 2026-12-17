@@ -44,7 +44,7 @@ export type { SlideProps } from "./components/slide";
 
 export { Table } from "./components/table";
 
-export type { TableProps } from "./components/table";
+export type { TableColumn, TableProps, TableRow } from "./components/table";
 
 export { DeckFooter, SlidePageContext } from "./components/footer";
 

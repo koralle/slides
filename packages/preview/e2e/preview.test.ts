@@ -63,6 +63,26 @@ test("1 枚目から始まり、20 枚を読み込んでいる", async ({ page }
   await expect(heading(page, 1)).toBeVisible();
 });
 
+test("表の見出しとセルが描画される", async ({ page }) => {
+  await open(page, `#${TOTAL}`);
+  await expectAt(page, TOTAL);
+
+  const header = page.getByText("列 B", { exact: true });
+
+  await expect(header).toBeVisible();
+  await expect(page.getByText("セル B", { exact: true })).toBeVisible();
+
+  // 列に収まらない語が隣の列に文字を重ねないための 2 行。テキストを探すだけの
+  // 検査では消しても緑のままなので、セルに当たっている値を見る。
+  expect(
+    await header.evaluate((node) => {
+      const style = getComputedStyle(node);
+
+      return { minWidth: style.minWidth, overflowWrap: style.overflowWrap };
+    })
+  ).toEqual({ minWidth: "0px", overflowWrap: "anywhere" });
+});
+
 test("キーで前後に 1 枚ずつ動く", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");

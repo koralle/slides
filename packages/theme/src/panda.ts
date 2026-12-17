@@ -234,5 +234,8 @@ export const slidePandaConfig = ({
         textDecoration: "underline",
         textUnderlineOffset: "3px",
       },
+      // 画像は自分のピクセル幅を保つので、表のセルや狭い列に置くと隣にはみ出す。
+      // ブラウザも takumi も同じ規則で縮むよう、要素の既定で頭打ちにする。
+      img: { maxWidth: "100%" },
     },
   });
