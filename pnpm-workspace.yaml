@@ -43,7 +43,7 @@ catalogs:
     shiki: 4.6.1
 
   react:
-    "@tanstack/react-hotkeys": 1.0.0
+    "@tanstack/react-hotkeys": 1.0.1
     "@tanstack/react-table": 9.3.1
     "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
