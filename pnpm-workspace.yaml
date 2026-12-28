@@ -68,7 +68,7 @@ catalogs:
     "@tanstack/intent": 0.5.7
     "@vitejs/plugin-react": 6.3.1
     chrome-devtools-mcp: 1.16.0
-    knip: 6.56.2
+    knip: 6.57.0
     skills: 1.11.0
     vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
     vite-plus: 1.11.0
